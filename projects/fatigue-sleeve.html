@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Muscle Fatigue Sensing Sleeve | Shubham Saluja Kumar Agarwal</title>
+  <meta name="description"
+    content="A compression sleeve with EMG, motion and optical pulse sensors that learns how one person's arm tires and warns them before it gives out. Try its firmware in the browser." />
+  <link rel="canonical" href="https://shubhamska.github.io/projects/fatigue-sleeve.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Muscle Fatigue Sensing Sleeve | Shubham Saluja Kumar Agarwal" />
+  <meta property="og:description"
+    content="A compression sleeve with EMG, motion and optical pulse sensors that learns how one person's arm tires and warns them before it gives out. Try its firmware in the browser." />
+  <meta property="og:url" content="https://shubhamska.github.io/projects/fatigue-sleeve.html" />
+  <meta property="og:image" content="https://shubhamska.github.io/img/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script src="/js/device.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/technical.css" />
+  <link rel="stylesheet" href="/css/demos.css" />
+  <link rel="stylesheet" href="/projects/fatigue-sleeve/sleeve.css" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon_main.png" />
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+
+  <script>
+    // Shares the main site's stored theme, and runs before first paint.
+    (function () {
+      var t;
+      try { t = localStorage.getItem("ska-theme"); } catch (e) { }
+      if (!t) { t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+</head>
+
+<body>
+  <button id="themeToggle" type="button" aria-label="Switch theme">&#9788;</button>
+
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">/</span><a href="/projects/">Projects</a>
+    </nav>
+
+    <header>
+      <h1>Muscle Fatigue Sensing Sleeve</h1>
+      <p class="meta">
+        ECE 5730, Cornell University
+        <span class="sep">&middot;</span> 2026
+      </p>
+      <div class="rule"></div>
+    </header>
+
+    <main>
+      <p>
+        A compression sleeve that watches an arm tire while it holds a weight out, and warns its wearer before
+        the arm gives out. It reads the biceps three ways: the muscle's electrical activity (EMG), the shake of
+        the upper arm from an IMU, and the pulse in the blood under the skin from an optical sensor. Rather than
+        relying on a fixed rule, it learns from one hold to failure how that wearer's arm tires. After that, a
+        light on the forearm turns from green to yellow to red as the next hold approaches the point it was set
+        to stop at.
+      </p>
+
+      <figure class="photo">
+        <img src="/img/fatigue_sleeve.jpg" width="1200" height="900" loading="lazy"
+          alt="A black compression sleeve with a perfboard sewn onto it. On the board are a Raspberry Pi Pico 2, a grey slide potentiometer, a small button, a lit green LED and a round black buzzer, with jumpers between them. Beside the board is a red MyoWare EMG sensor, with a grey cable running from it toward the elbow." />
+        <figcaption>The forearm end: the Pico 2, slider, button, light and buzzer on the perfboard, and the
+          MyoWare beside it.</figcaption>
+      </figure>
+
+      <figure class="demo" id="demo-sleeve">
+        <div class="demoStage">
+          <div class="fsStage">
+            <div class="fsView">
+              <div class="fsView3d" role="img"
+                aria-label="A right arm held out palm up with a dumbbell, in a black sleeve: the perfboard and MyoWare on the forearm, two electrodes on the biceps, the reference at the elbow, the IMU beside the electrodes, the pulse sensor under the biceps and a red strap on the upper arm.">
+                <p class="fsNo3d">The 3D sleeve needs WebGL, and loads three.js from cdn.jsdelivr.net.</p>
+              </div>
+              <div class="fsViewBar">
+                <span>Point at a part for its name. Click the button on the board to press it.</span>
+                <button type="button" class="fsHome">Reset view</button>
+              </div>
+            </div>
+
+            <div class="fsPanel">
+              <p class="fsReadout" aria-live="polite"></p>
+              <p class="fsHint" aria-live="polite"></p>
+
+              <div class="fsBoard">
+                <p class="fsHead">The board</p>
+                <button type="button" class="fsPress">Press the button</button>
+                <div class="fsStat">
+                  <span>Light</span>
+                  <span class="fsLedWrap"><span class="fsLed"></span><span class="fsLedText"></span></span>
+                </div>
+                <div class="fsStat"><span>Fatigue score</span><span class="fsScore"></span></div>
+                <label class="fsRange" for="fsPot">
+                  <span>Slider</span><output for="fsPot"></output>
+                  <input id="fsPot" name="pot" type="range" min="0" max="100" step="1" value="60" />
+                </label>
+              </div>
+
+              <div class="fsWearer">
+                <p class="fsHead">The wearer (a model)</p>
+                <label class="fsRange" for="fsLoad">
+                  <span>Dumbbell</span><output for="fsLoad"></output>
+                  <input id="fsLoad" name="load" type="range" min="2" max="6" step="0.5" value="4" />
+                </label>
+                <div class="fsStat"><span>Held for</span><span class="fsHold"></span></div>
+                <div class="fsTruth">
+                  <span class="fsStatTop"><span>Real fatigue</span><span class="fsTruthValue"></span></span>
+                  <span class="fsMeter"><i></i></span>
+                </div>
+              </div>
+
+              <div class="fsOptions">
+                <fieldset class="fsSpeed">
+                  <legend>Speed</legend>
+                  <label><input type="radio" name="speed" value="1" /> 1&times;</label>
+                  <label><input type="radio" name="speed" value="4" checked /> 4&times;</label>
+                  <label><input type="radio" name="speed" value="16" /> 16&times;</label>
+                </fieldset>
+                <label class="fsCheck"><input type="checkbox" name="sound" /> Buzzer sound</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="fsTraces">
+            <canvas class="fsPlot" role="img"
+              aria-label="Live traces: the raw EMG over two seconds, the upper arm's acceleration and the infrared pulse over five, and the fatigue score with its set point and the model's real fatigue over ninety."></canvas>
+            <ul class="fsKey">
+              <li><span class="fsSwatch fsSwX"></span>Along the arm</li>
+              <li><span class="fsSwatch fsSwY"></span>Across it</li>
+              <li><span class="fsSwatch fsSwZ"></span>Out of the muscle</li>
+              <li><span class="fsSwatch fsSwScore"></span>Score</li>
+              <li><span class="fsSwatch fsSwSet"></span>Set point</li>
+              <li><span class="fsSwatch fsSwTruth"></span>Real fatigue</li>
+            </ul>
+          </div>
+        </div>
+        <figcaption>
+          <span>
+            The board runs a port of the sleeve's firmware: the same button logic, light, buzzer and fatigue
+            predictor, fed at the same sample rates. The wearer is a model, not a recording. Their fatigue grows
+            while they hold the weight and fades while they rest, and the signals the sensors read change with
+            it as they did on a real arm. Their real fatigue is plotted so the score can be checked against it.
+            The real sleeve has no such line.
+          </span>
+          <div class="demoControls">
+            <button type="button" class="fsReset">Reset the board</button>
+          </div>
+        </figcaption>
+      </figure>
+
+      <h2>Trying it</h2>
+      <ul>
+        <li>
+          Press the button twice, quickly, to calibrate. The light turns blue while the wearer rests. When it
+          goes out, they lift the dumbbell and hold it out until their arm gives out. Then press the button once
+          to finish.
+        </li>
+        <li>
+          Let them rest a little, then press once to exercise. The light comes on green and turns yellow at half
+          the set point. When the score reaches the set point it turns red and stays red until the button is
+          pressed.
+        </li>
+        <li>
+          The slider sets the set point, from 0 to 100, and is read at the moment an exercise starts. At 100
+          the light turns red only when the wearer is expected to give out.
+        </li>
+        <li>
+          Change the dumbbell between the calibration and an exercise. A heavier one tires the wearer sooner
+          than the clock expects, and the score has to catch up from the sensors.
+        </li>
+        <li>
+          Press during the blue light, or finish a calibration too early, and the sleeve says why it was not
+          used, as the real board would refuse it.
+        </li>
+      </ul>
+
+      <h2>Quick specs</h2>
+      <div class="tableScroll">
+        <table class="spec">
+          <tr>
+            <th>Board</th>
+            <td>Raspberry Pi Pico 2: an RP2350 with two Cortex-M33 cores at 150&nbsp;MHz, on a perfboard sewn to
+              the sleeve</td>
+          </tr>
+          <tr>
+            <th>Muscle</th>
+            <td>MyoWare EMG sensor, its raw and envelope outputs read by the ADC every 750&nbsp;&micro;s
+              (1,333 samples a second). Two electrodes on the biceps, the reference at the elbow</td>
+          </tr>
+          <tr>
+            <th>Motion</th>
+            <td>MPU6050 IMU beside the electrodes: &plusmn;2&nbsp;g and &plusmn;250&nbsp;&deg;/s, 100 samples a
+              second</td>
+          </tr>
+          <tr>
+            <th>Pulse</th>
+            <td>MAX30102 optical sensor under the biceps, red and infrared at 100 samples a second</td>
+          </tr>
+          <tr>
+            <th>Bus</th>
+            <td>I&sup2;C at 400&nbsp;kHz, shared by the IMU and the optical sensor</td>
+          </tr>
+          <tr>
+            <th>Controls</th>
+            <td>One button, and a slide potentiometer for the set point</td>
+          </tr>
+          <tr>
+            <th>Feedback</th>
+            <td>An RGB LED, and a buzzer that beeps once for green, twice for yellow and three times for red</td>
+          </tr>
+          <tr>
+            <th>Logging</th>
+            <td>Every sample streamed to a laptop as binary packets at 460,800 baud, plotted and saved by the
+              team's Python script</td>
+          </tr>
+        </table>
+      </div>
+
+      <h2>One button</h2>
+      <p>
+        Everything is done with one button, by counting presses. A press starts a half-second wait. A second
+        press inside it starts a calibration. If no second press comes, a calibrated sleeve starts an exercise
+        and an uncalibrated one goes back to waiting. During a calibration, a press ends it. During an
+        exercise, a press after the light has turned red stops it.
+      </p>
+
+      <h2>Calibrating</h2>
+      <p>
+        A calibration is one hold to failure. It opens with 4.8&nbsp;s of rest under the blue light, which
+        tells the IMU which way is down with the arm relaxed. Then the wearer lifts the weight and holds it out
+        for as long as they can. In the first 10&nbsp;s of the hold, the IMU records where the arm is when it is
+        raised, so that later it can tell how far the arm has sagged. A calibration is only used if the hold
+        lasted at least 20&nbsp;s, the arm was seen raised, there are at least 12 usable windows, and the windows
+        reach the last third of the hold. The last one checks that the button was pressed when the arm gave out,
+        and not long after.
+      </p>
+
+      <h2>What it reads</h2>
+      <p>
+        Every 0.96&nbsp;s, the second core takes the last 1.5&nbsp;s of EMG and 1.3&nbsp;s of motion and works
+        out six numbers:
+      </p>
+      <ul>
+        <li>
+          <strong>EMG power</strong> from 20 to 400&nbsp;Hz, skipping narrow bands around multiples of 60 and
+          100&nbsp;Hz where mains interference sits. A tiring muscle recruits more fibres to hold the same load,
+          and its EMG grows.
+        </li>
+        <li>
+          <strong>EMG mean frequency.</strong> As a muscle tires, the signals along its fibres slow down, and the
+          spectrum slides lower.
+        </li>
+        <li>
+          <strong>Tremor</strong>: the acceleration's power from 4 to 12&nbsp;Hz, and the rotation's from 4 to
+          12&nbsp;Hz and from 12 to 25&nbsp;Hz. A tired arm shakes.
+        </li>
+        <li>
+          <strong>Height</strong>: how far the arm has sagged from where it was held at the start.
+        </li>
+      </ul>
+      <p>
+        For each of these it also tracks how the value has changed since early in the hold, which matters more
+        than its size, since electrode placement changes the size every time the sleeve is put on. Two more
+        numbers come from the optical sensor: the size of the pulse against the steady light level, in the red
+        and in the infrared, for heart rates from 45 to 180 beats a minute.
+      </p>
+
+      <h2>Learning the wearer</h2>
+      <p>
+        Every window from the calibration is labelled with how far through the hold it came, from 0 at the
+        start to 1 when the arm gave out. When the calibration ends, the second core trains a small neural
+        network on those windows, on the chip: six hidden units, 80 passes over the data. It trains two
+        networks: one on the EMG and motion alone, and one with the optical numbers as well. The second is used
+        whenever the optical sensor has a usable pulse.
+      </p>
+      <p>
+        During an exercise, the score starts from a clock: how far the hold is through the length of the
+        calibration's hold. The network's reading then moves it. The score takes 40% of the difference between
+        the two, and 30% more when the network reads the arm as more tired than the clock does, so the warning
+        comes early rather than late. Past the calibrated length, the score can only go on rising if the
+        sensors show fatigue. Each new score is smoothed with the last one, 65% new to 35% old.
+      </p>
+
+      <h2>Two cores</h2>
+      <p>
+        The first core does the input and output. A timer reads the EMG every 750&nbsp;&micro;s, and threads
+        read the IMU and the optical sensor, run the button's state machine, the light and the buzzer, and
+        stream every sample to the laptop. Each sample is also passed to the second core, which runs the
+        predictor and hands back a score. Each exercise gets its own generation number, so a score left over
+        from an earlier one is never shown, and a score older than two updates counts as missing and turns the
+        light off rather than leaving it on.
+      </p>
+
+      <figure class="fsVideo">
+        <video controls preload="none" poster="/img/fatigue_sleeve_poster.jpg" width="960" height="540">
+          <source src="/img/fatigue_sleeve.mp4" type="video/mp4">
+        </video>
+        <figcaption>Holding a drill out at arm's length in the sleeve, and the live plots on the laptop.</figcaption>
+      </figure>
+    </main>
+
+    <nav class="pager" aria-label="Other entries">
+      <a class="prev" href="/projects/parkinsims.html"><span class="label">&larr; Previous</span>ParkinSims: Parkinson's Tremor Simulator</a>
+      <a class="next" href="/projects/mcu-snake.html"><span class="label">Next &rarr;</span>2-Player Snake Game</a>
+    </nav>
+  </div>
+
+  <script src="/js/technical.js"></script>
+  <script type="module" src="/projects/fatigue-sleeve/demo.js"></script>
+  <script type="module" src="/projects/fatigue-sleeve/sleeve3d.js"></script>
+</body>
+
+</html>
