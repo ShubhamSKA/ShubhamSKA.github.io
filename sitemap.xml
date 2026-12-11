@@ -61,6 +61,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://shubhamska.github.io/projects/parkinsims.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://shubhamska.github.io/projects/fatigue-sleeve.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://shubhamska.github.io/projects/mcu-snake.html</loc>
     <lastmod>2026-11-10</lastmod>
     <changefreq>yearly</changefreq>
