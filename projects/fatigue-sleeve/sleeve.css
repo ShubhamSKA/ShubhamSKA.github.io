@@ -337,3 +337,30 @@ figure.fsVideo figcaption {
   color: var(--muted);
   text-align: center;
 }
+
+/* ---- the network figure ---- */
+.fsNetStage {
+  padding: 1rem 1.5rem 1.25rem;
+}
+
+.demo .fsNetStatus {
+  margin: 0 0 1rem;
+  min-height: 3em;
+  font-size: 0.92rem;
+  color: var(--d-ink);
+}
+
+.demoStage canvas.fsNet {
+  height: 300px;
+}
+
+.fsDot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+.fsDotCal { background: var(--d-muted); }
+.fsDotNow { background: var(--fs-score); }
+.fsSwDiag { background: repeating-linear-gradient(90deg, var(--d-muted) 0 5px, transparent 5px 9px); }

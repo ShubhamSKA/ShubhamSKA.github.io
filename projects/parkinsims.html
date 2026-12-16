@@ -63,18 +63,9 @@
 
     <main>
       <p>
-        <em>Wear. Shake. Understand.</em> ParkinSims lets someone without Parkinson's disease feel its resting
-        tremor in their own hand. One glove carries five servos that tug the four fingers and the thumb at 4 to
-        6&nbsp;Hz, the frequency of a Parkinsonian rest tremor. The other glove reads the wearer's pulse and skin
-        response, and an IMU on the first reads how they are moving, so the tremor answers back: it grows with
-        stress and fatigue, and eases off during a deliberate movement, as a real one does.
+        <em>Wear. Shake. Understand.</em> A pair of gloves that lets someone feel a Parkinsonian tremor in their
+        own hand.
       </p>
-
-      <figure class="photo">
-        <img src="/img/parkinsims_gloves.jpg" width="1200" height="800" loading="lazy"
-          alt="Two gloved hands on a desk. The left wears a knitted glove with a breadboard and an ESP32 Feather on its back, a pulse sensor on one fingertip and skin-response electrodes on two fingers. The right has white 3D-printed housings with blue servos at the wrist, and lines running from them to bands on each finger." />
-        <figcaption>The sensing glove (left) and the actuator glove (right).</figcaption>
-      </figure>
 
       <figure class="demo" id="demo-parkinsims">
         <div class="demoStage">
@@ -86,7 +77,7 @@
                   <p class="psNo3d">The 3D glove needs WebGL, and loads three.js from cdn.jsdelivr.net.</p>
                 </div>
                 <div class="psViewBar">
-                  <label class="psCheck"><input type="checkbox" name="xray" /> See inside the housings</label>
+                  <label class="psCheck"><input type="checkbox" name="xray" checked /> See inside the housings</label>
                   <button type="button" class="psHome">Reset view</button>
                 </div>
               </div>
@@ -101,6 +92,7 @@
               </div>
               <div class="psWearer">
                 <p class="psHead">The wearer</p>
+                <label class="psCheck"><input type="checkbox" name="auto" checked /> Runs by itself</label>
                 <label class="psRange" for="psBpm">
                   <span>Heart rate</span><output for="psBpm"></output>
                   <input id="psBpm" name="bpm" type="range" min="45" max="160" step="1" value="95" />
@@ -116,7 +108,7 @@
                   <span class="psMoveTop"><span>Movement</span><span class="psMoveValue"></span></span>
                   <span class="psMeter"><i></i></span>
                 </div>
-                <p class="psHint">Drag the hand to move it on purpose. Drag beside it to turn the view.</p>
+                <p class="psHint">Drag the hand to move it, beside it to turn, scroll to zoom.</p>
                 <button type="button" class="psMotion" hidden>Use this phone as the IMU</button>
               </div>
             </div>
@@ -129,9 +121,8 @@
         </div>
         <figcaption>
           <span>
-            The phone shows the dashboard the sensor board serves, unchanged, and both boards run a port of
-            their firmware. The housings are the team's CAD, and their horns and the traces follow the exact
-            commands; how far each finger moves for a degree of horn travel is an estimate.
+            Both boards' firmware and the phone's own dashboard. It runs by itself: grab the hand or move a
+            slider to take over.
           </span>
           <div class="demoControls">
             <button type="button" class="psReset">Reset both boards</button>
@@ -139,174 +130,67 @@
         </figcaption>
       </figure>
 
-      <h2>Trying it</h2>
-      <ul>
-        <li>
-          The glove starts switched off, as the real one does. Press <em>Set active</em> on the phone, and the
-          tremor ramps up over half a second.
-        </li>
-        <li>
-          Raise the heart rate and the skin response above their resting values and the tremor grows, reaching
-          its full size at the thresholds. The resting values and thresholds are set on the phone, under
-          <em>Thresholds</em>, as they would be after measuring a real wearer at rest.
-        </li>
-        <li>
-          Grab the hand and shake it, and the tremor eases off, the way a real rest tremor does when the hand
-          is moved deliberately. On a phone, the phone's own motion sensor can stand in for the IMU, read with
-          the firmware's formula.
-        </li>
-        <li>
-          Tick <em>See inside the housings</em> to watch each servo horn pull its line against the reel.
-        </li>
-        <li>
-          Take the finger off the pulse sensor. With no valid pulse to go on, the glove falls back to a steady
-          5&nbsp;Hz at &plusmn;10&deg; rather than stopping, and goes back to following the wearer once the
-          sensor has found the pulse again.
-        </li>
-        <li>
-          The sensor board picks a frequency between 4 and 6&nbsp;Hz at random each time it starts. It can be
-          changed on the phone; resetting the boards picks a new one, and keeps the thresholds, as the real
-          board keeps them in flash.
-        </li>
-      </ul>
+      <figure class="psPoster">
+        <object data="/pdf/parkinsims_poster.pdf#view=FitH&amp;toolbar=0&amp;navpanes=0" type="application/pdf"
+          aria-label="The ParkinSims poster">
+          <a href="/pdf/parkinsims_poster.pdf"><img src="/img/parkinsims_poster_sheet.jpg" width="1600" height="1200"
+              loading="lazy"
+              alt="The ParkinSims poster: Wear. Shake. Understand. Renders of both gloves, one housing's mechanism, the tremor waveform, the sensors, the phone dashboard and how the boards talk, and two signatures written before and with the glove." /></a>
+        </object>
+        <figcaption>The poster. <a href="/pdf/parkinsims_poster.pdf">Open the PDF</a></figcaption>
+      </figure>
 
-      <h2>Quick specs</h2>
-      <div class="tableScroll">
-        <table class="spec">
-          <tr>
-            <th>Gloves</th>
-            <td>A sensing glove on one hand and an actuator glove on the other</td>
-          </tr>
-          <tr>
-            <th>Boards</th>
-            <td>Two Adafruit HUZZAH32 ESP32 Feathers, one on each glove</td>
-          </tr>
-          <tr>
-            <th>Actuation</th>
-            <td>Five micro servos on a PCA9685 PWM driver, 50&nbsp;Hz, 1000 to 2000&nbsp;&micro;s pulses</td>
-          </tr>
-          <tr>
-            <th>Tremor</th>
-            <td>
-              4 to 6&nbsp;Hz, up to &plusmn;10&deg; of servo travel about 90&deg;; fingers 1 to 4 at 0, &minus;10,
-              &minus;20 and &minus;30&deg; of phase, the thumb at 180&deg;
-            </td>
-          </tr>
-          <tr>
-            <th>Sensing</th>
-            <td>MAX30101 optical pulse sensor, Grove GSR skin-response sensor, LSM6DS3 6-axis IMU</td>
-          </tr>
-          <tr>
-            <th>Link</th>
-            <td>The sensor board's own Wi-Fi hotspot, polled by the actuator board twice a second; no router and no
-              internet</td>
-          </tr>
-          <tr>
-            <th>Interface</th>
-            <td>A phone dashboard served by the sensor board at <code>192.168.4.1</code></td>
-          </tr>
-        </table>
-      </div>
-
-      <h2>The tremor</h2>
+      <h2>The idea</h2>
       <p>
-        The tremor is five sinusoids, one per servo. The four fingers are driven by the same set of neural signals,
-        and what tells them apart is mechanical, so they share one waveform, each a little behind the one before:
-        at 0, &minus;10, &minus;20 and &minus;30&deg; of phase, so the peaks roll from the first finger to the
-        fourth. The thumb opposes them, half a cycle out. When the frequency changes, the phase carries on from
-        where it was rather than starting again, so the motion never jumps.
+        Parkinson's disease is hard to understand from the outside. Its resting tremor is the symptom most people
+        recognise, but watching a tremor is not the same as living with one, when signing a name, holding a cup
+        or typing a message turns into a struggle with your own hand. ParkinSims lets someone without the
+        disease feel that for themselves.
       </p>
       <p>
-        The amplitude is a peak deviation either side of 90&deg;. Its ceiling comes down as the frequency goes up,
-        from 10&deg; at 4&nbsp;Hz to 8&deg; at 6&nbsp;Hz, and the hard limits on any command narrow with it, from 40
-        to 140&deg; at 4&nbsp;Hz to 45 to 135&deg; at 6&nbsp;Hz.
+        It is two gloves. One makes the tremor: small servos at the wrist tug the fingers and the thumb. The
+        other reads the wearer, so that the tremor behaves the way a real one does instead of shaking at one
+        fixed strength.
       </p>
 
-      <h2>The mechanism</h2>
+      <figure class="photo">
+        <img src="/img/parkinsims_gloves.jpg" width="1200" height="800" loading="lazy"
+          alt="Two gloved hands on a desk. The left wears a knitted glove with a breadboard and an ESP32 Feather on its back, a pulse sensor on one fingertip and skin-response electrodes on two fingers. The right has white 3D-printed housings with blue servos at the wrist, and lines running from them to bands on each finger." />
+        <figcaption>The sensing glove (left) and the actuator glove (right).</figcaption>
+      </figure>
+
+      <h2>A tremor that answers back</h2>
+      <p>
+        A real tremor is not steady. It gets worse with stress and tiredness, and it quietens when the hand
+        moves with purpose, reaching for something or picking it up. A simulator that only shook would teach
+        the wrong lesson, so ParkinSims listens. A pulse sensor on a fingertip and skin-response electrodes on
+        two fingers tell it how stressed the wearer is, and a motion sensor on the shaking hand notices
+        deliberate movement. The tremor grows and fades with both, as it does in the demo above.
+      </p>
+
+      <h2>Moving the fingers</h2>
       <figure class="photo">
         <img src="/img/parkinsims_mechanism.png" width="960" height="431" loading="lazy"
           alt="Render of one housing from above: a pill-shaped 3D-printed shell holding the black reel of a retractable card holder at one end, and a blue micro servo with a white arm between two guide posts at the other." />
         <figcaption>One housing: a retractable card holder's reel and a micro servo.</figcaption>
       </figure>
       <p>
-        Each finger has its own housing at the wrist, 3D printed around a micro servo and the reel from a
-        retractable card holder. A line runs from the reel, past the servo's arm between two guide posts, and out
-        to a band on the finger. The reel keeps the line taut, and the servo arm swinging across it takes up line
-        and lets it out again, tugging the finger in time with the waveform.
+        Each finger has its own housing at the wrist, holding a micro servo and the spring reel from a
+        retractable card holder. A line runs from the reel, past the servo's arm, to a band on the finger. The
+        reel keeps the line taut, and as the servo arm swings it takes up line and lets it go, tugging the
+        finger. The four fingers share one rhythm, as they are driven by the same nerve signals in a real
+        tremor, each a little behind the one before. The thumb works against them.
       </p>
 
-      <h2>Reading the wearer</h2>
+      <h2>Two boards and a phone</h2>
       <p>
-        The sensing glove has the pulse sensor on a fingertip and the skin-response electrodes on two fingers. The
-        IMU rides on the actuator glove, on the hand that shakes. From them the actuator board works out how big
-        the tremor should be:
+        The sensing glove's board makes its own Wi-Fi hotspot. The wearer's phone joins it and shows a live
+        dashboard, the one in the demo: heart rate, skin response, how stressed the wearer seems and what the
+        tremor is doing, with a switch to turn it on and off. The board on the shaking glove joins the same
+        hotspot, fetches the latest readings and sets the tremor from them. Nothing leaves the two gloves and
+        the phone. If the readings stop arriving, the glove falls back to a steady, moderate tremor rather than
+        stopping or running wild.
       </p>
-      <div class="tableScroll">
-        <table class="spec">
-          <tr>
-            <th>Heart</th>
-            <td>H = (BPM &minus; resting BPM) / (BPM threshold &minus; resting BPM), held between 0 and 1</td>
-          </tr>
-          <tr>
-            <th>Skin</th>
-            <td>
-              G = (GSR &minus; resting GSR) / (GSR threshold &minus; resting GSR), held between 0 and 1. The
-              threshold may sit below the resting value, for a sensor that reads that way
-            </td>
-          </tr>
-          <tr>
-            <th>Stress</th>
-            <td>S = (H + G) / 2: an experimental score, not a validated measure of stress</td>
-          </tr>
-          <tr>
-            <th>Movement</th>
-            <td>
-              M = &radic;((a / 0.15&nbsp;g)&sup2; + (&omega; / 60&nbsp;&deg;/s)&sup2;), with a the
-              acceleration once gravity is taken out and &omega; the rotation rate, smoothed over 0.2&nbsp;s
-            </td>
-          </tr>
-          <tr>
-            <th>Amplitude</th>
-            <td>A = A<sub>max</sub>(f) &times; S / (1 + M), so a movement of M&nbsp;=&nbsp;1 halves it</td>
-          </tr>
-        </table>
-      </div>
-      <p>
-        M measures acceleration and rotation, not steady travel: carrying the hand along at a constant speed does
-        not calm the tremor, but reaching for something does.
-      </p>
-
-      <h2>Two boards, one hotspot</h2>
-      <p>
-        The sensor board runs its own Wi-Fi hotspot and a small web server. The wearer's phone joins it and opens
-        the dashboard, which shows the heart rate, the skin response, the stress score and what the actuator
-        board is doing, and holds the settings. The actuator board joins the same hotspot, asks for the latest
-        readings every 500&nbsp;ms and reports its own state back. Nothing leaves the two gloves and the phone.
-      </p>
-      <p>
-        Each board splits its work between the ESP32's two cores. On the sensor board one task owns the I&sup2;C
-        bus and the beat detector while the web server runs apart from it. On the actuator board the network runs
-        in its own task, which never touches the IMU, the servo driver or their bus, while the main loop updates
-        the servos every 20&nbsp;ms. They behave carefully at the edges:
-      </p>
-      <ul>
-        <li>
-          Both start inactive. The actuator board sends no pulses at all until its first valid command, and
-          <em>Set inactive</em> turns the pulses off rather than holding the fingers in place.
-        </li>
-        <li>
-          Once active, readings that are invalid or more than 2.5&nbsp;s old, an IMU silent for 150&nbsp;ms or a
-          lost connection put the glove into its fallback: 5&nbsp;Hz at &plusmn;10&deg;, with the same phases,
-          until the data comes back.
-        </li>
-        <li>
-          Every start ramps the amplitude up over half a second, and typing <code>stop</code> on the actuator
-          board's serial port stops it on the spot, network or not.
-        </li>
-        <li>
-          If the servo driver stops answering, the board stops sending it commands until it is restarted.
-        </li>
-      </ul>
 
       <h2>What it is for</h2>
       <ul>

@@ -107,6 +107,8 @@ export function createPredictor() {
         P.rest[a] = P.restCount ? P.restSum[a] / P.restCount : 0;
         P.lift[a] = 0;
       }
+    } else {
+      lastReport.trail = [];
     }
   }
 
@@ -367,11 +369,17 @@ export function createPredictor() {
     if (report) {
       report.clock = clock;
       report.observed = observed;
+      // For the page's drawing of the network: its inputs and hidden units for this window.
+      report.x.set(xs);
+      report.hidden.set(hs);
+      report.inputs = inputs;
+      report.optical = model === P.opticalModel;
     }
     return Math.floor(100 * filter.smoothed + 0.5);
   }
 
-  var lastReport = { clock: 0, observed: 0, features: new Float32Array(FEATURES), reason: "" };
+  var lastReport = { clock: 0, observed: 0, features: new Float32Array(FEATURES), reason: "",
+    x: new Float32Array(FEATURES), hidden: new Float32Array(HIDDEN), inputs: 0, optical: false, count: 0, trail: [] };
   var features = new Float32Array(FEATURES), accel = [0, 0, 0];
 
   function why(reason) {
@@ -425,6 +433,9 @@ export function createPredictor() {
       P.opticalScore = base;
       P.opticalFilter = { smoothed: P.baseFilter.smoothed, have: P.baseFilter.have };
     }
+    // For the page: the reading the board went on, against the clock, for each window of this exercise.
+    if (lastReport.trail.length < 600) lastReport.trail.push([lastReport.clock, lastReport.observed]);
+    lastReport.count++;
     return base;
   }
 
@@ -519,6 +530,20 @@ export function createPredictor() {
     P.ppgTrainingWindows = optical;
     P.opticalModel.duration = 0;
     if (optical >= MIN_TRAIN_WINDOWS) fitModel(P.opticalModel, FEATURES, holdUs, count);
+    // Not in the firmware: each training window's reading from the fitted networks, against its label, for
+    // the page's plot of what the network learned.
+    var x = new Float32Array(FEATURES), hidden = new Float32Array(HIDDEN), points = [];
+    for (i = 0; i < count; i++) {
+      var win = P.training[i], pt = [win.elapsed / holdUs, 0, NaN];
+      normalize(P.model, win.values, BASE_FEATURES, win.havePpg, x);
+      pt[1] = network(P.model, x, BASE_FEATURES, hidden);
+      if (P.opticalModel.duration > 0 && win.havePpg) {
+        normalize(P.opticalModel, win.values, FEATURES, true, x);
+        pt[2] = network(P.opticalModel, x, FEATURES, hidden);
+      }
+      points.push(pt);
+    }
+    P.fit = { version: (P.fit ? P.fit.version : 0) + 1, hold: holdUs, points: points };
     return true;
   }
 
@@ -544,6 +569,10 @@ export function createPredictor() {
     },
     failure: function () {
       return failure;
+    },
+    // The fitted networks and how they read their own calibration, for the page.
+    models: function () {
+      return { base: P.model, optical: P.opticalModel.duration > 0 ? P.opticalModel : null, fit: P.fit || null };
     },
     report: lastReport,
     state: P

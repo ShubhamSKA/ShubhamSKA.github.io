@@ -3,6 +3,10 @@
 // this loop calls every frame.
 (function () {
   "use strict";
+  // The poster: where the browser has no PDF viewer of its own (most phones), show its picture instead.
+  var poster = document.querySelector(".psPoster object");
+  if (poster && navigator.pdfViewerEnabled === false) poster.replaceWith.apply(poster, poster.childNodes);
+
   var fig = document.getElementById("demo-parkinsims");
   if (!fig || !window.ParkinSimsBoards) return;
   var NS = "http://www.w3.org/2000/svg";
@@ -21,12 +25,13 @@
   // ---- the wearer ----------------------------------------------------------------------------------------
   var pointerRaw = 0;
   var phoneRaw = 0;
+  var autoRaw = 0;
   var body = {
     bpm: 95,
     gsr: 1750,
     finger: true,
     movementRaw: function () {
-      return Math.max(pointerRaw, phoneRaw);
+      return Math.max(pointerRaw, phoneRaw, autoRaw);
     }
   };
   var boards = window.ParkinSimsBoards.create(body);
@@ -103,6 +108,15 @@
   var meter = fig.querySelector(".psMeter i");
   var meterText = fig.querySelector(".psMoveValue");
 
+  var autoBox = fig.querySelector('input[name="auto"]');
+  // Anything the visitor does to the glove or the wearer takes over from the autopilot.
+  function interrupt() {
+    if (autoBox) autoBox.checked = false;
+    autoRaw = 0;
+    window.ParkinSimsDemo.autoOffset = null;
+  }
+  window.ParkinSimsDemo.interrupt = interrupt;
+
   function bindRange(name, unit, apply) {
     var input = fig.querySelector('input[name="' + name + '"]');
     var out = fig.querySelector('output[for="' + input.id + '"]');
@@ -111,38 +125,80 @@
       apply(v);
       out.textContent = v + unit;
     }
-    input.addEventListener("input", update);
+    input.addEventListener("input", function () {
+      interrupt();
+      update();
+    });
     update();
+    // The autopilot moves the slider as the wearer's state changes.
+    return function (v) {
+      input.value = v;
+      update();
+    };
   }
-  bindRange("bpm", " BPM", function (v) {
+  var setBpm = bindRange("bpm", " BPM", function (v) {
     body.bpm = v;
   });
-  bindRange("gsr", "", function (v) {
+  var setGsr = bindRange("gsr", "", function (v) {
     body.gsr = v;
   });
   var fingerBox = fig.querySelector('input[name="finger"]');
   fingerBox.addEventListener("change", function () {
+    interrupt();
     body.finger = fingerBox.checked;
   });
   body.finger = fingerBox.checked;
 
+  var activatedThisBoot = false;
   fig.querySelector(".psReset").addEventListener("click", function () {
     boards.reset();
     history = [];
+    activatedThisBoot = false;
   });
+
+  // ---- it runs itself: switched on from the phone, and a wearer who gets anxious, calms down and now and
+  // then reaches for something, until the visitor takes over ----
+  var REACH = [0.03, 0.022, -0.012]; // where a reach takes the hand, in metres
+  function autopilot() {
+    if (!autoBox || !autoBox.checked) return;
+    // "Set active" on the phone, once each time the board starts, so the visitor can still switch it off.
+    if (!activatedThisBoot && boards.sensorOnline()) {
+      boards.request("POST", "/api/active", "active=true");
+      activatedThisBoot = true;
+    }
+    var t = boards.millis() / 1000;
+    // Stress rises and falls over 40 s: the heart rate leads, the sweat follows.
+    var a = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 40);
+    var b = 0.5 - 0.5 * Math.cos(2 * Math.PI * (t - 4) / 40);
+    var bpm = Math.round(82 + 42 * a), gsr = Math.round((1580 + 620 * b) / 10) * 10;
+    if (bpm !== body.bpm) setBpm(bpm);
+    if (gsr !== body.gsr) setGsr(gsr);
+    // A reach every 13 s, there and back in 2.4 s. Moving on purpose calms the tremor.
+    var ph = (t % 13) - 8, g = ph / 2.4;
+    if (g > 0 && g < 1) {
+      var sw = Math.sin(Math.PI * g);
+      window.ParkinSimsDemo.autoOffset = REACH.map(function (v) {
+        return v * sw * sw;
+      });
+      autoRaw = 2.2 * Math.abs(Math.sin(2 * Math.PI * g)) + 0.6 * sw;
+    } else {
+      window.ParkinSimsDemo.autoOffset = null;
+      autoRaw = 0;
+    }
+  }
 
   var lastReadout = "";
   function stateText(t) {
-    if (!boards.sensorOnline()) return "The sensor board is starting up.";
+    if (!boards.sensorOnline()) return "Starting up.";
     switch (t.mode) {
       case "waiting":
-        return "Waiting for its first command from the sensor board. The servos are off.";
+        return "Waiting for the sensor board.";
       case "inactive":
-        return "Inactive: no pulses to the servos. Press “Set active” on the phone.";
+        return "Off. “Set active” on the phone starts it.";
       case "fallback":
-        return "Fallback: no fresh vitals, so a steady 5 Hz at ±10°.";
+        return "No fresh vitals: a steady tremor.";
       case "adaptive":
-        return "Adaptive: ±" + t.amplitude.toFixed(1) + "° at " + t.frequency.toFixed(2) + " Hz.";
+        return "Shaking at " + t.frequency.toFixed(1) + " Hz.";
       default:
         return "Stopped.";
     }
@@ -196,6 +252,7 @@
     if (window.touchOnly && "DeviceMotionEvent" in window) {
       motionBtn.hidden = false;
       motionBtn.addEventListener("click", function () {
+        interrupt();
         if (usingMotion) {
           window.removeEventListener("devicemotion", onMotion);
           usingMotion = false;
@@ -229,6 +286,7 @@
     pointerRaw = dt > 0 ? (pointerDist / (dt / 1000)) / 0.5 : 0;
     pointerDist = 0;
     if (usingMotion && performance.now() - lastMotion > 250) phoneRaw = 0;
+    autopilot();
     boards.advance(dt);
     if (window.ParkinSimsDemo.render3d) window.ParkinSimsDemo.render3d(dt);
     drawTraces();

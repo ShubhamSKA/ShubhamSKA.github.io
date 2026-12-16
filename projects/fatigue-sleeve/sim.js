@@ -316,7 +316,10 @@ export function createSleeve(options) {
     var shouldHold = false;
     if (c0.state === 2) shouldHold = now - c0.calStarted >= REST_US + 300000;
     else if (c0.state === 4) shouldHold = true;
-    if (w.failed && w.F < 0.6 && c0.state === 4) w.failed = false;
+    // A new try clears giving out: an exercise once they have got some strength back, or a calibration's rest.
+    if (w.failed && ((w.F < 0.6 && c0.state === 4) || (c0.state === 2 && now - c0.calStarted < REST_US))) {
+      w.failed = false;
+    }
     w.wantUp = shouldHold && !w.failed;
     var holding = w.theta > 45;
     var T = endurance(w.load);
@@ -480,6 +483,10 @@ export function createSleeve(options) {
     setLoad: function (kg) {
       wearer.load = kg;
     },
+    // The wearer rests until fresh, as after a long break. The board is left as it is.
+    recover: function () {
+      wearer = newWearer(wearer);
+    },
     reset: function () {
       wearer = newWearer(wearer);
       var pot0 = c0 ? c0.potRaw : 2048;
@@ -521,6 +528,9 @@ export function createSleeve(options) {
     },
     traces: function () {
       return traces;
+    },
+    predictor: function () {
+      return pred;
     }
   };
 }
