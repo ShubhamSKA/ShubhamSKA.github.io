@@ -1,6 +1,7 @@
 // The sleeve figure: the button, the slide potentiometer and the wearer's dumbbell, the board's state, and
-// live traces like the team's plot_emg.py, all driven by the port in sim.js. sleeve3d.js draws the arm.
-import { createSleeve, endurance } from "./sim.js";
+// live traces like the team's plot_emg.py, all driven by the port in sim.js. sleeve3d.js draws the arm, and
+// network.js the trained network further down the page, which keeps the simulation running while it shows.
+import { createSleeve } from "./sim.js";
 
 var fig = document.getElementById("demo-sleeve");
 if (fig) run();
@@ -9,12 +10,17 @@ function run() {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var sim = createSleeve();
   var potInput = fig.querySelector('input[name="pot"]');
+  var autoBox = fig.querySelector('input[name="auto"]');
   var api = (window.SleeveDemo = {
     sim: sim,
     potFraction: function () {
       return Number(potInput.value) / 100;
     },
-    press: press
+    press: function () {
+      // Someone pressing the button themselves takes over from the autopilot.
+      if (autoBox) autoBox.checked = false;
+      press();
+    }
   });
 
   function press() {
@@ -24,7 +30,42 @@ function run() {
     if (api.onPressed) api.onPressed();
     kick();
   }
-  fig.querySelector(".fsPress").addEventListener("click", press);
+  fig.querySelector(".fsPress").addEventListener("click", api.press);
+
+  // ---- it runs itself: the autopilot presses the button as a wearer would, until someone else does ----
+  // Calibrate, end the hold when the arm gives out, rest, exercise until the light turns red, stop, rest,
+  // and exercise again. Times are the simulation's own, so they scale with the speed.
+  var plan = null;
+  function autopilot(s) {
+    if (!autoBox || !autoBox.checked) {
+      plan = null;
+      return;
+    }
+    var now = sim.micros();
+    if (plan && !plan.second && plan.state !== s.state) plan = null;
+    if (!plan) {
+      var wait = -1, presses = 1;
+      if (s.state === 0) {
+        wait = 1.5e6;
+        presses = 2;
+      } else if (s.state === 2 && !s.resting && s.failed) {
+        wait = 1.2e6;
+      } else if (s.state === 3) {
+        // Calibrated: rest until the arm has mostly recovered, then exercise. If not, calibrate again.
+        if (s.calibrated && s.fatigue > 0.4) return;
+        wait = s.calibrated ? 2e6 : 3e6;
+        presses = s.calibrated ? 1 : 2;
+      } else if (s.state === 5) {
+        wait = 2.5e6;
+      }
+      if (wait >= 0) plan = { state: s.state, at: now + wait, presses: presses };
+      return;
+    }
+    if (now < plan.at) return;
+    press();
+    // A double press: the second comes 150 ms later, well inside the half second.
+    plan = plan.presses === 2 && !plan.second ? { second: true, at: sim.micros() + 150000 } : null;
+  }
 
   // ---- controls ----
   var potOut = fig.querySelector('output[for="fsPot"]');
@@ -39,7 +80,7 @@ function run() {
   function applyLoad() {
     var kg = Number(loadInput.value);
     sim.setLoad(kg);
-    loadOut.textContent = kg + " kg, about " + Math.round(endurance(kg)) + " s from fresh";
+    loadOut.textContent = kg + " kg";
   }
   loadInput.addEventListener("input", applyLoad);
   applyLoad();
@@ -94,39 +135,32 @@ function run() {
   var holdOut = fig.querySelector(".fsHold");
   var NAMES = ["Not calibrated", "Counting presses", "Calibrating", "Calibrated", "Exercising", "Set point reached"];
   var WHY = {
-    short: "it was shorter than the 20 s a calibration needs",
-    lift: "the arm was never seen lifting",
-    windows: "too few usable windows reach near its end; press soon after the arm gives out",
-    rest: "the button was pressed during the rest"
+    short: "hold too short",
+    lift: "the arm never lifted",
+    windows: "pressed too late",
+    rest: "pressed during the rest"
   };
   var lastState = -1;
 
   function describe(s) {
     switch (s.state) {
       case 0:
-        return "Press the button twice, quickly, to calibrate.";
+        return "Two presses to calibrate.";
       case 1:
-        return "One press: half a second to make it two (calibrate) or leave it at one (exercise).";
+        return "";
       case 2:
-        if (s.resting) return "Blue light: the arm rests while the IMU learns where “down” is.";
-        if (s.failed) return "The arm has given out. Press the button to end the calibration.";
-        return "Holding the dumbbell out until the arm gives out. Then press the button.";
+        if (s.resting) return "Resting under the blue light.";
+        return s.failed ? "The arm gave out: one press to finish." : "Holding until the arm gives out.";
       case 3: {
-        var c = s.lastCal, txt = "";
-        if (c && c.ok) {
-          txt = "Calibrated on a " + (c.hold / 1e6).toFixed(1) + " s hold, from " + c.windows + " windows. ";
-        } else if (c) {
-          txt = "That calibration was not used: " + WHY[c.why] + ". ";
-          txt += s.calibrated ? "The earlier one still stands. " : "";
-        }
-        return txt + (s.calibrated ? "Press once to exercise, or twice to calibrate again." : "Press twice to calibrate again.");
+        var c = s.lastCal;
+        var txt = c && !c.ok ? "Not used: " + WHY[c.why] + ". " : "";
+        return txt + (s.calibrated ? "One press to exercise." : "Two presses to calibrate.");
       }
       case 4:
-        if (s.failed) return "The arm gave out before the score reached the set point. The wearer rests, then lifts again.";
-        if (s.score < 0) return "Holding the dumbbell out. The first score comes a few seconds in.";
-        return "Green below half the set point, yellow up to it, red at it.";
+        if (s.failed) return "The arm gave out first. Resting, then again.";
+        return "Green, yellow, then red at the set point.";
       default:
-        return "The light is red. Press the button to stop.";
+        return "Red: one press to stop.";
     }
   }
 
@@ -148,7 +182,7 @@ function run() {
     truth.style.width = Math.min(100, s.fatigue * 100).toFixed(1) + "%";
     truthText.textContent = Math.round(Math.min(1, s.fatigue) * 100) + "%";
     var held = s.state === 2 && !s.resting ? s.calElapsed / 1e6 - 4.8 : s.state === 4 ? s.exerciseElapsed / 1e6 : 0;
-    holdOut.textContent = held > 0 ? held.toFixed(1) + " s" : "–";
+    if (holdOut) holdOut.textContent = held > 0 ? held.toFixed(1) + " s" : "–";
   }
 
   // ---- traces ----
@@ -266,10 +300,14 @@ function run() {
     sim.takeEvents().forEach(function (e) {
       if (e.kind === "beep") beep();
     });
+    autopilot(sim.status());
     var s = sim.status();
-    if (api.render3d) api.render3d(dt);
-    drawReadouts(s);
-    if (!reduce || frameNo % 6 === 0) drawPlot();
+    if (shown.has(fig)) {
+      if (api.render3d) api.render3d(dt);
+      drawReadouts(s);
+      if (!reduce || frameNo % 6 === 0) drawPlot();
+    }
+    if (api.drawNetwork) api.drawNetwork(s);
     frameNo++;
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
@@ -279,11 +317,41 @@ function run() {
       raf = requestAnimationFrame(frame);
     }
   }
-  new IntersectionObserver(function (entries) {
-    visible = entries[0].isIntersecting;
+  // The simulation runs while this figure, or another that watches it, is on screen.
+  var shown = new Set();
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) shown.add(e.target);
+      else shown.delete(e.target);
+    });
+    visible = shown.size > 0;
     kick();
-  }, { threshold: 0.05 }).observe(fig);
+  }, { threshold: 0.05 });
+  seen.observe(fig);
+  api.watch = function (el) {
+    seen.observe(el);
+  };
   document.addEventListener("visibilitychange", kick);
+
+  // The sleeve starts calibrated: before anyone sees it, the wearer has held the dumbbell out until their arm
+  // gave out, the button was pressed, the network trained, and they have rested since.
+  (function calibrateFirst() {
+    sim.press();
+    sim.advance(150);
+    sim.press();
+    sim.advance(50);
+    for (var i = 0; i < 600; i++) {
+      var s = sim.status();
+      if (s.state !== 2 || (!s.resting && s.failed)) break;
+      sim.advance(250);
+    }
+    sim.advance(1200);
+    sim.press();
+    sim.advance(1000);
+    sim.recover();
+    sim.takeEvents();
+  })();
+
   drawReadouts(sim.status());
   drawPlot();
   fig.classList.add("ready");

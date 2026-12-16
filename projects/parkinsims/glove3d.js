@@ -45,7 +45,8 @@ async function build() {
     fov: 30,
     position: [0.25, 0.332, 0.367],
     target: [0.0, -0.008, 0.035],
-    minDistance: 0.25,
+    zoom: true,
+    minDistance: 0.1,
     maxDistance: 0.8
   });
   host.classList.add("is3d");
@@ -266,6 +267,7 @@ async function build() {
     if (!h) return;
     e.stopPropagation();
     e.preventDefault();
+    if (api.interrupt) api.interrupt();
     plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()).negate(), h.point);
     drag = { id: e.pointerId, from: h.point.clone().sub(arm.position), x: e.clientX, y: e.clientY };
     try {
@@ -326,7 +328,11 @@ async function build() {
       vel.copy(offset).sub(arm.position).divideScalar(Math.max(s, 1e-3));
       arm.position.copy(offset);
     } else {
-      vel.addScaledVector(arm.position, -900 * s).multiplyScalar(Math.exp(-14 * s));
+      // It springs toward where the autopilot's wearer is reaching, or home.
+      var aim = api.autoOffset;
+      if (aim) P.fromArray(aim).sub(arm.position).negate();
+      else P.copy(arm.position);
+      vel.addScaledVector(P, -900 * s).multiplyScalar(Math.exp(-14 * s));
       arm.position.addScaledVector(vel, s);
       offset.copy(arm.position);
     }
