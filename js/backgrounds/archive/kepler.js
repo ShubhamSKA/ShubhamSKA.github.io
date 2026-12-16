@@ -1,5 +1,5 @@
-// The Keplerian orbits background, in development. Loaded after infinity.js, by
-// the canvas lab only.
+// ARCHIVED: not loaded by the site, only by the dev page (/dev/). Kept to look
+// at and work on later. Loaded after infinity.js.
 
 // ---- Kepler --------------------------------------------------------------------
 // The solar system round the cursor, held to Kepler's laws. It starts out as near
@@ -494,5 +494,5 @@ registerBackground("kepler", {
   start: startKepler,
   step: stepKepler,
   settings: kepler,
-  lab: true,
+  archived: true,
 });

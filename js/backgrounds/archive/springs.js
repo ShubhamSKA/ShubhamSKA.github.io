@@ -1,7 +1,8 @@
-// The springs pattern without the chasing, to set beside it. Loaded after
-// infinity.js, by the canvas lab only. The curve in infinity.js has its dots
-// chase where the springs would put them at a capped speed; here each dot is
-// moved by its spring outright, so it is always exactly there.
+// ARCHIVED: not loaded by the site, only by the dev page (/dev/). Kept to look
+// at and work on later. Loaded after infinity.js. The springs pattern without
+// the chasing, to set beside it: the curve in infinity.js has its dots chase
+// where the springs would put them at a capped speed; here each dot is moved
+// by its spring outright, so it is always exactly there.
 
 // ---- Spring ring ---------------------------------------------------------------
 // Dots start at rest, evenly spaced on a circle of radius r, each tied to the
@@ -60,5 +61,5 @@ registerBackground("springs-exact", {
   light: function () {
     return 1; // lit evenly, as the patterns are, wherever the cursor is
   },
-  lab: true,
+  archived: true,
 });
