@@ -57,6 +57,10 @@
       <p class="meta">
         ECE 5730, Cornell University
         <span class="sep">&middot;</span> 2026
+        <span class="sep">&middot;</span> with Keya Gillenwater and Amy Liu
+        <span class="sep">&middot;</span> <a
+          href="https://ece4760.github.io/Projects/Fall2026/ssk297_kpg36_azl3/index.html" target="_blank"
+          rel="noopener noreferrer">Project site and report</a>
       </p>
       <div class="rule"></div>
     </header>
@@ -180,10 +184,20 @@
       <p>
         A tiring muscle changes in several ways at once. Its electrical activity, the EMG, grows as more fibres
         join in to carry the same load, and slows as those fibres tire. The arm begins to shake and slowly sags,
-        which a motion sensor on the biceps picks up. The blood flow under the skin changes too, and an optical
-        pulse sensor sees it. No one of these is reliable on its own, so the sleeve reads them together. The
-        traces under the demo show them live.
+        which a motion sensor on the biceps picks up. No one of these is reliable on its own, so the sleeve reads
+        them together. An optical pulse sensor rides along too, but on a real arm it proved too noisy to help.
       </p>
+
+      <figure class="demo" id="demo-spectrum">
+        <div class="demoStage">
+          <canvas class="fsSpectrum" role="img"
+            aria-label="The spectrum of the demo's muscle signal, drawn as a ridge every half second with the newest in front. While the arm holds the weight the ridges grow, turn from green to red, and their middle drifts toward lower frequencies."></canvas>
+        </div>
+        <figcaption>
+          <span>The demo's muscle tiring, newest in front. The ridges grow, and their average frequency, the dots,
+            slides lower.</span>
+        </figcaption>
+      </figure>
 
       <h2>Learning the wearer</h2>
       <p>
@@ -235,6 +249,7 @@
 
   <script src="/js/technical.js"></script>
   <script type="module" src="/projects/fatigue-sleeve/demo.js"></script>
+  <script type="module" src="/projects/fatigue-sleeve/spectrum.js"></script>
   <script type="module" src="/projects/fatigue-sleeve/network.js"></script>
   <script type="module" src="/projects/fatigue-sleeve/sleeve3d.js"></script>
 </body>

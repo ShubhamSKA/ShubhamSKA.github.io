@@ -57,6 +57,8 @@
       <p class="meta">
         MAE 6800, Cornell University
         <span class="sep">&middot;</span> 2026
+        <span class="sep">&middot;</span> with Xingda Chen and Rushika Prasad
+        <span class="sep">&middot;</span> <a href="/pdf/parkinsims_report.pdf">Report</a>
       </p>
       <div class="rule"></div>
     </header>
@@ -140,6 +142,31 @@
         <figcaption>The poster. <a href="/pdf/parkinsims_poster.pdf">Open the PDF</a></figcaption>
       </figure>
 
+      <h2>Twelve people, five spoonfuls</h2>
+      <p>
+        We asked twelve people to spoon water from one box to another, with the tremor and without it. With it,
+        every one of them moved less water a second. These are their real results.
+      </p>
+
+      <figure class="demo" id="demo-study">
+        <div class="demoStage">
+          <div class="psStudyStage">
+            <p class="psStudyTop">
+              <span class="psStudyStatus" aria-live="polite"></span><span class="psStudyClock"></span>
+            </p>
+            <canvas class="psStudy" role="img"
+              aria-label="Twelve glasses, one for each person, filled by spoon. Without the tremor they reach 68% of five full spoonfuls on average; with it, 49%, and most take longer. Ten of the twelve moved less water with the tremor, and two moved the same amount more slowly."></canvas>
+          </div>
+        </div>
+        <figcaption>
+          <span>One glass each. The dashed line is how far they got without the tremor.</span>
+          <div class="demoControls">
+            <button type="button" data-tremor="off" aria-pressed="true">Tremor off</button>
+            <button type="button" data-tremor="on" aria-pressed="false">Tremor on</button>
+          </div>
+        </figcaption>
+      </figure>
+
       <h2>The idea</h2>
       <p>
         Parkinson's disease is hard to understand from the outside. Its resting tremor is the symptom most people
@@ -163,9 +190,10 @@
       <p>
         A real tremor is not steady. It gets worse with stress and tiredness, and it quietens when the hand
         moves with purpose, reaching for something or picking it up. A simulator that only shook would teach
-        the wrong lesson, so ParkinSims listens. A pulse sensor on a fingertip and skin-response electrodes on
-        two fingers tell it how stressed the wearer is, and a motion sensor on the shaking hand notices
-        deliberate movement. The tremor grows and fades with both, as it does in the demo above.
+        the wrong lesson, so ParkinSims listens. A motion sensor on the shaking hand notices deliberate movement,
+        and a pulse sensor and skin-response electrodes give a rough guess at stress. The tremor grows and fades
+        with both, as it does in the demo above. The stress half is still an experiment, and was left out of the
+        study.
       </p>
 
       <h2>Moving the fingers</h2>
@@ -221,6 +249,7 @@
   <script src="/projects/parkinsims/boards.js"></script>
   <script src="/projects/parkinsims/demo.js"></script>
   <script type="module" src="/projects/parkinsims/glove3d.js"></script>
+  <script src="/projects/parkinsims/study.js"></script>
 </body>
 
 </html>

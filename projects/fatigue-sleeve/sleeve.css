@@ -338,6 +338,11 @@ figure.fsVideo figcaption {
   text-align: center;
 }
 
+/* ---- the spectrum figure ---- */
+.demoStage canvas.fsSpectrum {
+  height: 400px;
+}
+
 /* ---- the network figure ---- */
 .fsNetStage {
   padding: 1rem 1.5rem 1.25rem;

@@ -1,6 +1,7 @@
 // The sleeve figure: the button, the slide potentiometer and the wearer's dumbbell, the board's state, and
 // live traces like the team's plot_emg.py, all driven by the port in sim.js. sleeve3d.js draws the arm, and
-// network.js the trained network further down the page, which keeps the simulation running while it shows.
+// spectrum.js and network.js the figures further down the page, which keep the simulation running while they
+// show.
 import { createSleeve } from "./sim.js";
 
 var fig = document.getElementById("demo-sleeve");
@@ -307,6 +308,7 @@ function run() {
       drawReadouts(s);
       if (!reduce || frameNo % 6 === 0) drawPlot();
     }
+    if (api.drawSpectrum) api.drawSpectrum(s, shown.has(document.getElementById("demo-spectrum")));
     if (api.drawNetwork) api.drawNetwork(s);
     frameNo++;
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);

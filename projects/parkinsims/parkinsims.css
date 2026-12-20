@@ -7,6 +7,9 @@
   --ps-finger3: #5cc85a;
   --ps-finger4: #2fa64e;
   --ps-thumb: #ffd34d;
+  --ps-water: #35b8e8;
+  --ps-lost: #ff7a59;
+  --ps-steel: #c3c9d1;
 }
 
 :root[data-theme="light"] .demo {
@@ -15,6 +18,9 @@
   --ps-finger3: #2e7d32;
   --ps-finger4: #1b5e20;
   --ps-thumb: #b8860b;
+  --ps-water: #1f95c9;
+  --ps-lost: #f0704c;
+  --ps-steel: #7d858f;
 }
 
 .demoStage {
@@ -332,6 +338,30 @@
   .psWearer {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- the study, one glass a person ---- */
+.psStudyStage {
+  padding: 1.1rem 1rem 0.5rem;
+}
+
+.demo .psStudyTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0.5rem 0.25rem;
+  min-height: 1.6em;
+}
+
+.psStudyClock {
+  color: var(--d-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.demo button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* The phone video is portrait; keep it to a phone's width. */
