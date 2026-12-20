@@ -637,11 +637,14 @@ const projectContainers = document.querySelectorAll('.projectType');
 projectContainers.forEach(container => {
     const numChildren = container.children.length;
 
+    // One row, unless the section asks for fewer columns.
+    const columns = Number(container.dataset.columns) || numChildren;
+
     if (numChildren < 5 && !isMobileDevice()) {
         container.style.display = 'grid';
-        container.style.gridTemplateColumns = `repeat(${numChildren}, 1fr)`;
+        container.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
 
-        const dynamicWidth = 120 / (numChildren + 1);
+        const dynamicWidth = 120 / (columns + 1);
         
         // Select both images and videos at once
         const mediaElements = container.querySelectorAll('div a img, div a video');
