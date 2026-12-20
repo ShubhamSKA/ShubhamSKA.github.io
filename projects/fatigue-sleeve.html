@@ -102,10 +102,14 @@
         slider sets how early the warning comes.
       </p>
 
-      <figure class="photo">
+      <figure class="photoRow">
+        <img src="/img/fatigue_sleeve_breadboard.jpg" width="768" height="1024" loading="lazy"
+          alt="The first version on a breadboard: a Raspberry Pi Pico 2, a small sensor board and a lit green LED, joined by loose jumpers." />
+        <img src="/img/fatigue_sleeve_perfboard.jpg" width="768" height="1024" loading="lazy"
+          alt="The same circuit soldered to a perfboard held between two fingers, with the slide potentiometer, the buzzer and the red MyoWare sensor beside it." />
         <img src="/img/fatigue_sleeve.jpg" width="1200" height="900" loading="lazy"
           alt="A black compression sleeve with a perfboard sewn onto it. On the board are a Raspberry Pi Pico 2, a grey slide potentiometer, a small button, a lit green LED and a round black buzzer, with jumpers between them. Beside the board is a red MyoWare EMG sensor, with a grey cable running from it toward the elbow." />
-        <figcaption>The real sleeve's forearm end.</figcaption>
+        <figcaption>Breadboard, perfboard, sleeve.</figcaption>
       </figure>
 
       <h2>Why it learns</h2>
@@ -124,6 +128,14 @@
         which a motion sensor on the biceps picks up. No one of these is reliable on its own, so the sleeve reads
         them together. An optical pulse sensor rides along too, but on a real arm it proved too noisy to help.
       </p>
+
+      <figure class="photoRow">
+        <img src="/img/fatigue_sleeve_electrodes.jpg" width="1024" height="768" loading="lazy"
+          alt="A test at the bench: a forearm held out, palm up, with the EMG sensor on the biceps, a reference electrode at the elbow, and clip leads to a breadboard." />
+        <img src="/img/fatigue_sleeve_emg.jpg" width="760" height="560" loading="lazy"
+          alt="A laptop screen with two traces: the raw muscle signal, quiet between sharp bursts, and below it the smoothed signal rising and falling with each burst." />
+        <figcaption>Testing the electrodes. Each burst is the muscle working.</figcaption>
+      </figure>
 
       <figure class="demo" id="demo-spectrum">
         <div class="demoStage">

@@ -6,8 +6,8 @@
 // servo travel, an estimate from the horn's 15 mm arm and the line's 12 mm lever about the knuckle.
 import { THREE, createViewer, skinnedHand, skinMaterial, fabricMaterial, plastic, metal, tube, alongSurface,
   placeOn, loadPacked, ndc, meshField } from "/js/body3d.js";
-import { field, trace, normalAt, roundCone } from "/js/sdf.js";
-import { forearmPrims, FINGERS, THUMB, fingerChain, thumbChain } from "/js/body-parts.js";
+import { field, trace, normalAt, roundCone, gradient } from "/js/sdf.js";
+import { forearmPrims, handPrims, FINGERS, THUMB, fingerChain, thumbChain } from "/js/body-parts.js";
 
 var fig = document.getElementById("demo-parkinsims");
 var host = fig && fig.querySelector(".psHand3d");
@@ -212,7 +212,7 @@ async function build() {
   var tc = thumbChain(THUMB, [0, 0, 0]);
   eyelets[4] = band(14, tc.joints[1], tc.dirs[1], tc.ups[1], (THUMB.r[1] + THUMB.r[2]) / 2, THUMB.len[1] * 0.5);
 
-  // ---- the lines: ring to housing outside, and to the horn and the reel inside ----
+  // ---- the lines: to the horn and the reel inside the housing, and over the hand to the ring outside ----
   var lineGeo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
   function strand(r) {
     var m = new THREE.Mesh(lineGeo, lineMat);
@@ -228,8 +228,48 @@ async function build() {
     m.scale.set(m.userData.r, len, m.userData.r);
   }
   var strands = nodes.map(function () {
-    return { out: strand(0.00035), toHorn: strand(0.0003), toReel: strand(0.0003) };
+    return { toHorn: strand(0.0003), toReel: strand(0.0003) };
   });
+  // Outside, each line runs taut from its housing to its ring, over the hand rather than through it: a chain of
+  // points pulled straight and then pushed clear of the skin, starting each frame from where it last lay.
+  var LINKS = 22, CLEAR = 0.0011;
+  var outside = new THREE.InstancedMesh(lineGeo, lineMat, 5 * LINKS);
+  outside.frustumCulled = false;
+  arm.add(outside);
+  var paths = nodes.map(function () {
+    return null;
+  });
+  var unit = new THREE.Vector3(), mid = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
+  var place = new THREE.Matrix4(), LINE_R = 0.00035;
+  function drape(c, from, to, f) {
+    var p = paths[c], fresh = !p, i, k;
+    if (fresh) {
+      p = paths[c] = [];
+      for (i = 0; i <= LINKS; i++) p.push([0, 1, 2].map(function (a) {
+        return from[a] + (to[a] - from[a]) * i / LINKS;
+      }));
+    }
+    p[0] = from;
+    p[LINKS] = to;
+    for (var pass = fresh ? 160 : 10; pass > 0; pass--) {
+      for (i = 1; i < LINKS; i++) {
+        var q = p[i], a = p[i - 1], b = p[i + 1];
+        for (k = 0; k < 3; k++) q[k] = (a[k] + b[k]) / 2;
+        var d = f(q[0], q[1], q[2]) - CLEAR;
+        if (d >= 0) continue;
+        var g = gradient(f, q[0], q[1], q[2]), g2 = (g[0] * g[0] + g[1] * g[1] + g[2] * g[2]) / 2e-4;
+        if (g2) for (k = 0; k < 3; k++) q[k] -= g[k] * d / g2;
+      }
+    }
+    for (i = 0; i < LINKS; i++) {
+      A.fromArray(p[i]);
+      unit.fromArray(p[i + 1]).sub(A);
+      mid.copy(A).addScaledVector(unit, 0.5);
+      var len = unit.length();
+      turn.setFromUnitVectors(Y, unit.divideScalar(len || 1));
+      outside.setMatrixAt(c * LINKS + i, place.compose(mid, turn, size.set(LINE_R, len * 1.04, LINE_R)));
+    }
+  }
   function local(o, out) {
     o.getWorldPosition(out);
     return arm.worldToLocal(out);
@@ -327,11 +367,20 @@ async function build() {
       offset.copy(arm.position);
     }
     arm.updateMatrixWorld(true);
+    var skinNow = field(handPrims({
+      fingers: [0, 1, 2, 3].map(function (i) {
+        return angles.slice(1 + 3 * i, 4 + 3 * i);
+      }),
+      thumb: angles.slice(13)
+    }).prims, 0.01);
+    function solid(x, y, z) {
+      return Math.min(skinNow(x, y, z), braceF(x, y, z));
+    }
     for (c = 0; c < 5; c++) {
       var n = nodes[c], st = strands[c];
       local(eyelets[c], P);
       local(n.exit, Q);
-      stretch(st.out, P, Q);
+      drape(c, Q.toArray(), P.toArray(), solid);
       if (st.toHorn.visible) {
         local(n.tip, R);
         stretch(st.toHorn, Q, R);
@@ -339,6 +388,7 @@ async function build() {
         stretch(st.toReel, R, P);
       }
     }
+    outside.instanceMatrix.needsUpdate = true;
     view.render();
   };
   fig.classList.add("has3d");

@@ -396,10 +396,15 @@ main li a:focus-visible {
   text-decoration-thickness: 2px;
 }
 
-/* A photograph in the body copy, with a credit line under it. */
+/* A photograph in the body copy, with a credit line under it. wide runs the full measure, and photoRow sets
+   several side by side at one height. */
 figure.photo {
   margin: 2rem auto;
   max-width: 30rem;
+}
+
+figure.photo.wide {
+  max-width: none;
 }
 
 figure.photo img {
@@ -409,11 +414,42 @@ figure.photo img {
   border-radius: 4px;
 }
 
-figure.photo figcaption {
+figure.photoRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 2rem 0;
+}
+
+figure.photoRow img {
+  flex: 1 1 0;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* A pair is landscape. */
+figure.photoRow img:first-child:nth-last-child(3),
+figure.photoRow img:first-child:nth-last-child(3) + img {
+  aspect-ratio: 4 / 3;
+}
+
+figure.photoRow figcaption {
+  flex: 0 0 100%;
+}
+
+figure.photo figcaption,
+figure.photoRow figcaption {
   margin-top: 0.6rem;
   font-size: 0.85rem;
   color: var(--muted);
   text-align: center;
+}
+
+figure.photoRow figcaption {
+  margin-top: 0;
 }
 
 /* A link inside an index page's standfirst reads like the body-copy links. */

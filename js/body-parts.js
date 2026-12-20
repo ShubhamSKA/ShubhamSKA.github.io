@@ -16,11 +16,11 @@ export var FINGERS = [
 ];
 // The thumb starts at its base joint inside the ball of the thumb.
 export var THUMB = {
-  base: [0.021, -0.006, 0.018],
-  dir: [0.42, -0.42, 0.80],
-  nail: [0.62, 0.78, 0.0],
-  len: [0.044, 0.032, 0.027],
-  r: [0.0128, 0.0106, 0.0096, 0.0082]
+  base: [0.017, -0.006, 0.014],
+  dir: [0.50, -0.26, 0.82],
+  nail: [0.80, 0.60, 0.0],
+  len: [0.045, 0.033, 0.027],
+  r: [0.0120, 0.0104, 0.0094, 0.0080]
 };
 
 // A finger as a chain of three bones. flex: [knuckle, middle joint, end joint] in degrees, toward the palm.
@@ -39,7 +39,17 @@ export function fingerChain(f, flex) {
   return { joints: joints, dirs: dirs, ups: ups, axis: axis, dir0: dir0 };
 }
 
+// The thumb the same way. Where it has to reach round something, flex can instead be its four joints as points.
 export function thumbChain(t, flex) {
+  if (flex[0].length) return {
+    joints: flex,
+    dirs: [0, 1, 2].map(function (i) {
+      return norm(add(flex[i + 1], flex[i], -1));
+    }),
+    ups: [0, 1, 2].map(function () {
+      return [0.35, -0.94, 0];
+    })
+  };
   var d0 = norm(t.dir);
   // The nail faces away from the palm; flexion swings the tip toward the palm and the fingers.
   var nail = norm(add(t.nail, d0, -(t.nail[0] * d0[0] + t.nail[1] * d0[1] + t.nail[2] * d0[2])));
@@ -55,7 +65,8 @@ export function thumbChain(t, flex) {
   return { joints: joints, dirs: dirs, ups: ups, axis: axis, dir0: d0, nail: nail };
 }
 
-// Primitives for the hand, posed. pose: { fingers: [[k, m, e] x4], thumb: [b, k, e] } in degrees.
+// Primitives for the hand, posed. pose: { fingers: [[k, m, e] x4], thumb: [b, k, e] } in degrees, or the
+// thumb as points.
 // Each finger bone is tagged with its bone number (1 + 3 * finger + joint; the thumb is 13 to 15, the palm
 // and forearm 0) so the mesh can be skinned to the same chain later.
 export function handPrims(pose) {
@@ -78,7 +89,13 @@ export function handPrims(pose) {
     push(ellipsoid(add(f.base, [0, 0.0012, -0.004]), [f.r[0] * 0.95, f.r[0] * 0.85, f.r[0] * 1.05]), 0.006);
   });
   // The fleshy pads either side of the palm.
-  push(ellipsoid([0.024, -0.010, 0.036], [0.0145, 0.0125, 0.028], norm([0.45, -0.25, 0.86]), [0, 1, 0]), 0.012);
+  var t = thumbChain(THUMB, pose.thumb), tj = t.joints;
+  function along(f) {
+    return add(tj[0], add(tj[1], tj[0], -1), f);
+  }
+  // The ball of the thumb, and the web of muscle from it to the index finger's side of the palm.
+  push(roundCone(add(along(0.12), [-0.006, -0.002, 0]), add(along(0.72), [-0.006, -0.001, 0]), 0.0125, 0.0110), 0.014);
+  push(roundCone(along(0.55), [0.021, -0.003, 0.066], 0.0085, 0.0080), 0.016);
   push(ellipsoid([-0.025, -0.006, 0.050], [0.0115, 0.0115, 0.034], [1, 0, 0], [0, 1, 0]), 0.012);
   push(ellipsoid([0.000, -0.009, 0.082], [0.034, 0.008, 0.012]), 0.010);
 
@@ -90,7 +107,6 @@ export function handPrims(pose) {
         f.r[j], f.r[j + 1]);
     }
   });
-  var t = thumbChain(THUMB, pose.thumb);
   for (var j = 0; j < 3; j++) {
     var a = t.joints[j], b = t.joints[j + 1];
     push(roundCone(a, b, THUMB.r[j], THUMB.r[j + 1], t.ups[j], 0.84), j === 0 ? 0.012 : 0.003, 13 + j, a, b,

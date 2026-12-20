@@ -6,7 +6,7 @@
 import { THREE, createViewer, skinMaterial, fabricMaterial, plastic, metal, tube, alongSurface, placeOn, ndc,
   meshField } from "/js/body3d.js";
 import { field, smin, ellipsoid, project } from "/js/sdf.js";
-import { handPrims, armPrims, fingerChain, FINGERS } from "/js/body-parts.js";
+import { handPrims, armPrims } from "/js/body-parts.js";
 
 var fig = document.getElementById("demo-sleeve");
 var host = fig && fig.querySelector(".fsView3d");
@@ -81,12 +81,17 @@ async function build() {
   inner.add(arm);
 
   // ---- the arm and the fist ----
-  var FIST = { fingers: [[78, 96, 50], [80, 98, 48], [82, 98, 46], [84, 96, 44]], thumb: [22, 40, 30] };
+  // Each finger bends until its bones rest on the handle, and the thumb closes over them.
+  var BAR = { r: 0.0135, y: -0.0286, z: 0.092 };
+  var FIST = {
+    fingers: [[55, 81, 41.5], [62, 83.5, 51], [53.5, 81, 51.5], [34, 58.5, 55]],
+    thumb: [[0.017, -0.006, 0.014], [0.034, -0.036, 0.043], [0.028, -0.058, 0.067], [0.010, -0.0655, 0.0855]]
+  };
   var hand = handPrims(FIST);
   var bodyF = field(hand.prims.concat(armPrims()), 0.012);
   var skin = skinMaterial(0xc99474);
   // Skin only where the sleeve leaves it showing: the hand, and a band above the sleeve, cut flat.
-  arm.add(new THREE.Mesh(meshField(bodyF, [-0.065, -0.075, -0.03], [0.1, 0.05, 0.17], 0.002), skin));
+  arm.add(new THREE.Mesh(meshField(bodyF, [-0.065, -0.09, -0.03], [0.1, 0.05, 0.17], 0.002), skin));
   arm.add(new THREE.Mesh(meshField(function (x, y, z) {
     return Math.max(bodyF(x, y, z), -0.545 - z);
   }, [-0.07, -0.07, -0.555], [0.07, 0.07, -0.48], 0.0025), skin));
@@ -120,6 +125,13 @@ async function build() {
     return o;
   }
 
+  // Where the sensors and the strap sit, as on the team's own model of the sleeve: angles from the front of the
+  // arm toward the thumb. The strap goes round just above the elbow, over the IMU and the biceps electrodes.
+  var AT = {
+    mid: [-0.338, 0], end: [-0.31, 0], ref: [-0.272, 86], imu: [-0.325, 42], ppg: [-0.372, 150],
+    strap: [-0.356, -0.294], entry: [-0.282, 34], port: [-0.34, 53]
+  };
+
   // ---- the electrodes, on the skin inside the sleeve: two on the biceps and the reference at the elbow ----
   var bumps = [];
   function electrode(z, deg, lead, label) {
@@ -139,13 +151,13 @@ async function build() {
     bumps.push(ellipsoid(c.toArray(), [0.0042, 0.009, 0.012], basis.normal.toArray(), basis.across.toArray()));
     return part(e, label);
   }
-  var eMid = electrode(-0.4, 0, 0xd23a2a, "EMG electrode, middle of the biceps, inside the sleeve");
-  var eEnd = electrode(-0.335, 0, 0x2f6fd6, "EMG electrode, end of the biceps, inside the sleeve");
-  var eRef = electrode(-0.266, 92, 0x1a1a1a, "Reference electrode, at the elbow, inside the sleeve");
+  var eMid = electrode(AT.mid[0], AT.mid[1], 0xd23a2a, "EMG electrode, middle of the biceps, inside the sleeve");
+  var eEnd = electrode(AT.end[0], AT.end[1], 0x2f6fd6, "EMG electrode, end of the biceps, inside the sleeve");
+  var eRef = electrode(AT.ref[0], AT.ref[1], 0x1a1a1a, "Reference electrode, at the elbow, inside the sleeve");
 
   // ---- the pulse sensor under the biceps, also on the skin: its window faces in, its parts face out ----
   var ppg = new THREE.Group();
-  var ppgBasis = placeOn(ppg, bodyF, onSurface(bodyF, -0.4, 150), [0, 0, -1], 0.0002);
+  var ppgBasis = placeOn(ppg, bodyF, onSurface(bodyF, AT.ppg[0], AT.ppg[1]), [0, 0, -1], 0.0002);
   ppg.add(block(0.014, 0.0012, 0.016, plastic(0x6a2a8c, 0.5)));
   [[-0.003, -0.004], [0.003, 0.002], [-0.002, 0.005]].forEach(function (q) {
     var c = block(0.0025, 0.0008, 0.002, plastic(0x141414, 0.4));
@@ -176,11 +188,15 @@ async function build() {
   var sleeveMat = fabricMaterial(0x1d1e21);
   arm.add(new THREE.Mesh(meshField(sleeveF, [-0.065, -0.065, Z0 - 0.004], [0.065, 0.065, Z1 + 0.004], 0.0028),
     sleeveMat));
+  // Snug round the sleeve, and lifted a little where the IMU is under it.
   var strapF = function (x, y, z) {
-    return Math.max(bodyF(x, y, z) - 0.0052, Math.abs(z + 0.465) - 0.014);
+    var off = Math.atan2(x, -y) - AT.imu[1] * D, along = (z - AT.imu[0]) / 0.024;
+    var lift = 0.0072 + 0.006 * Math.exp(-(along * along + off * off / 0.25));
+    return Math.max(bodyF(x, y, z) - lift, AT.strap[0] - z, z - AT.strap[1]);
   };
-  var strap = new THREE.Mesh(meshField(strapF, [-0.065, -0.065, -0.485], [0.065, 0.065, -0.445], 0.0022),
-    fabricMaterial(0xb3171c, { sheenColor: new THREE.Color(0xff7a7a) }));
+  var strap = new THREE.Mesh(meshField(strapF, [-0.072, -0.072, AT.strap[0] - 0.006], [0.072, 0.072, AT.strap[1] + 0.006],
+    0.0022), fabricMaterial(0xb3171c, { sheenColor: new THREE.Color(0xff7a7a), transparent: true, opacity: 0.5,
+    depthWrite: false }));
   strap.userData.label = "Velcro strap";
   arm.add(strap);
 
@@ -351,13 +367,13 @@ async function build() {
 
   // ---- the IMU next to the electrodes, and the pulse sensor under the biceps ----
   var imu = new THREE.Group();
-  placeOn(imu, sleeveF, onSleeve(-0.37, 42), [0, 0, -1], 0.0008);
+  placeOn(imu, sleeveF, onSleeve(AT.imu[0], AT.imu[1]), [0, 0, -1], 0.0008);
   imu.add(block(0.016, 0.0016, 0.021, plastic(0x1f4fa8, 0.5)));
   var mpu = block(0.004, 0.0009, 0.004, plastic(0x111111, 0.4));
   mpu.position.y = 0.0016;
   imu.add(mpu);
   arm.add(imu);
-  part(imu, "MPU6050 IMU");
+  part(imu, "MPU6050 IMU, under the strap");
 
 
   // ---- cables ----
@@ -369,7 +385,7 @@ async function build() {
   // The MyoWare's three-lead cable, up the outside of the sleeve to just below the elbow, where it goes
   // through the fabric. Inside, it splits to the three electrodes, between the skin and the sleeve.
   var grey = plastic(0x9ea3a8, 0.55);
-  var entry = onSleeve(-0.29, 40), under = onSurface(bodyF, -0.29, 40);
+  var entry = onSleeve(AT.entry[0], AT.entry[1]), under = onSurface(bodyF, AT.entry[0], AT.entry[1]);
   var cablePts = alongSurface(sleeveF, at(myo, 0.013, 0.004, -0.002), entry, 0.004, 20, 0.004);
   cablePts.push(new THREE.Vector3().fromArray(entry), new THREE.Vector3().fromArray(project(bodyF, under, 0.0013)));
   arm.add(tube(cablePts, 0.0016, grey, 80));
@@ -382,7 +398,7 @@ async function build() {
     part(g, label);
   }
   grommet(entry, 0.0028, "The electrode cable goes through the sleeve here");
-  grommet(onSleeve(-0.383, 57), 0.0032, "The pulse sensor's wires go through the sleeve here");
+  grommet(onSleeve(AT.port[0], AT.port[1] + 1), 0.0032, "The pulse sensor's wires go through the sleeve here");
   [[eMid, 0xd23a2a], [eEnd, 0x2f6fd6], [eRef, 0x1a1a1a]].forEach(function (l) {
     // Flat on the skin, well under the fabric 2 mm above it.
     var pts = alongSurface(bodyF, under, at(l[0], 0, 0.0014, 0.009), 0.0007, 14);
@@ -400,12 +416,13 @@ async function build() {
   [0x1a1a1a, 0xd23a2a, 0xe2c021, 0x2f6fd6].forEach(function (c, k) {
     var o = (k - 1.5) * 0.0016;
     var a = at(board, -0.012 + o, 0.002, BL / 2 - 0.004);
-    var mid = onSleeve(-0.3, 20 + k * 0.6);
+    var mid = onSleeve(AT.entry[0], 19 + k * 1.4);
     var b = at(imu, o, 0.002, -0.01);
     var pts = alongSurface(sleeveF, a, mid, 0.0015, 14).concat(alongSurface(sleeveF, mid, b, 0.0015, 10).slice(1));
     arm.add(tube(pts, 0.00045, plastic(c, 0.5), 96));
     // On to the pulse sensor: through the sleeve beside the IMU, then along the skin underneath.
-    var out = at(imu, o, 0.002, 0.01), dive = onSleeve(-0.383, 56 + k * 0.6), skinAt = onSurface(bodyF, -0.383, 56 + k * 0.6);
+    var out = at(imu, o, 0.002, 0.01), dive = onSleeve(AT.port[0], AT.port[1] + k * 0.6),
+      skinAt = onSurface(bodyF, AT.port[0], AT.port[1] + k * 0.6);
     var p2 = alongSurface(sleeveF, out, dive, 0.0015, 6);
     p2.push(new THREE.Vector3().fromArray(project(bodyF, skinAt, 0.0007)));
     p2 = p2.concat(alongSurface(bodyF, skinAt, at(ppg, o, 0.0016, -0.006), 0.0007, 18).slice(1));
@@ -413,17 +430,11 @@ async function build() {
   });
 
   // ---- the dumbbell, in the fist ----
-  var mc = fingerChain(FINGERS[1], FIST.fingers[1]);
-  var hc = [0, 0, 0];
-  mc.joints.forEach(function (j) {
-    hc[1] += j[1] / 4;
-    hc[2] += j[2] / 4;
-  });
   var bell = new THREE.Group();
-  bell.position.set(0.004, hc[1], hc[2]);
+  bell.position.set(0.002, BAR.y, BAR.z);
   arm.add(bell);
   var chrome = metal(0xb9bec4);
-  var handle = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, 0.15, 28), chrome);
+  var handle = new THREE.Mesh(new THREE.CylinderGeometry(BAR.r, BAR.r, 0.15, 28), chrome);
   handle.rotation.z = Math.PI / 2;
   bell.add(handle);
   var plates = new THREE.Group();
@@ -506,7 +517,7 @@ async function build() {
   });
 
   // ---- see inside: the fabric is translucent over the skin, the electrodes and their leads ----
-  arm.add(new THREE.Mesh(meshField(bodyF, [-0.065, -0.065, -0.482], [0.065, 0.065, -0.03], 0.003), skin));
+  arm.add(new THREE.Mesh(meshField(bodyF, [-0.065, -0.065, -0.482], [0.065, 0.065, -0.024], 0.003), skin));
   sleeveMat.transparent = true;
   sleeveMat.opacity = 0.4;
   sleeveMat.depthWrite = false;
