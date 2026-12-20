@@ -144,26 +144,29 @@ async function build() {
   // ---- the servo leads, off up the forearm ----
   scene.updateMatrixWorld(true);
   var v = new THREE.Vector3();
-  // Up out of the servo, back over the housing's lid, down off its far end and along the forearm.
+  // Up out of the servo, back over the housing's lid, down off its far end and along the forearm,
+  // following the skin closely enough not to cut through where the arm swells.
   nodes.forEach(function (n) {
-    var theta = Math.atan2(n.at[0], n.at[1]);
+    var theta = Math.atan2(n.at[0], n.at[1]), middle = Math.abs(theta) < 0.1;
     [-1, 0, 1].forEach(function (o, k) {
       var x = o * 0.0012;
       var pts = [
         [0.008 + x, 0.0285, -0.0196],
         [0.007 + x, 0.034, -0.010],
         [0.004 + x, 0.024, 0.028],
-        [0.002 + x, 0.012, 0.047]
+        [(middle ? 0.009 : 0.002) + x, 0.012, 0.047]
       ].map(function (q) {
         return n.holder.localToWorld(v.set(q[0], q[1], q[2])).toArray();
       });
-      [-0.118, -0.16, -0.21, -0.27].forEach(function (z, j) {
-        var ang = theta * (1 - (j + 1) * 0.15) + o * 0.03;
+      for (var j = 0; j <= 16; j++) {
+        // The middle one goes round the IMU's board.
+        var z = -0.112 - 0.158 * j / 16;
+        var ang = (middle ? -0.55 + 0.3 * j / 16 : theta * (0.88 - 0.48 * j / 16)) + o * 0.03;
         var h = trace(armF, [Math.sin(ang) * 0.12, Math.cos(ang) * 0.12, z], [-Math.sin(ang), -Math.cos(ang), 0], 0.2);
         var nn = normalAt(armF, h);
-        pts.push([h[0] + nn[0] * 0.0012, h[1] + nn[1] * 0.0012, h[2] + nn[2] * 0.0012]);
-      });
-      arm.add(tube(pts, 0.00055, leadMats[k], 72));
+        pts.push([h[0] + nn[0] * 0.0015, h[1] + nn[1] * 0.0015, h[2] + nn[2] * 0.0015]);
+      }
+      arm.add(tube(pts, 0.00055, leadMats[k], 120));
     });
   });
 
