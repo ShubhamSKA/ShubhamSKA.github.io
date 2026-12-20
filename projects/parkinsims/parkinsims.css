@@ -68,6 +68,25 @@
   display: none;
 }
 
+/* ---- one housing, in 3D, or its picture where there is no WebGL ---- */
+.psHousing3d {
+  aspect-ratio: 16 / 9;
+}
+
+.psHousing3d img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+
+.psHousing3d.is3d img {
+  display: none;
+}
+
 /* ---- the waves ---- */
 .demoStage svg.psScope {
   height: 5.5rem;
@@ -91,6 +110,10 @@
 @container (max-width: 34rem) {
   .psHand3d {
     aspect-ratio: 1;
+  }
+
+  .psHousing3d {
+    aspect-ratio: 4 / 3;
   }
 }
 

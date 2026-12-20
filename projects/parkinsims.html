@@ -87,6 +87,13 @@
         </figcaption>
       </figure>
 
+      <figure class="psVideo">
+        <video controls preload="none" poster="/img/parkinsims_glove_poster.jpg" width="478" height="850">
+          <source src="/img/parkinsims_glove.mp4" type="video/mp4">
+        </video>
+        <figcaption>The actuator glove running.</figcaption>
+      </figure>
+
       <figure class="psPoster">
         <object data="/pdf/parkinsims_poster.pdf#view=FitH&amp;toolbar=0&amp;navpanes=0" type="application/pdf"
           aria-label="The ParkinSims poster">
@@ -164,10 +171,17 @@
       </p>
 
       <h2>Moving the fingers</h2>
-      <figure class="photo">
-        <img src="/img/parkinsims_mechanism.png" width="960" height="431" loading="lazy"
-          alt="Render of one housing from above: a pill-shaped 3D-printed shell holding the black reel of a retractable card holder at one end, and a blue micro servo with a white arm between two guide posts at the other." />
-        <figcaption>One housing: a retractable card holder's reel and a micro servo.</figcaption>
+      <figure class="demo" id="demo-housing">
+        <div class="demoStage">
+          <div class="psHand3d psHousing3d" role="img"
+            aria-label="One actuator housing with its base cut away. As the servo arm swings, the line from the reel to the ring is drawn in and let out.">
+            <img src="/img/parkinsims_mechanism.png" width="960" height="431" loading="lazy"
+              alt="Render of one housing from above: a pill-shaped 3D-printed shell holding the black reel of a retractable card holder at one end, and a blue micro servo with a white arm between two guide posts at the other." />
+          </div>
+        </div>
+        <figcaption>
+          <span>One housing, slowed down. Turn it around, or pull the ring.</span>
+        </figcaption>
       </figure>
       <p>
         Each finger has its own housing at the wrist, holding a micro servo and the spring reel from a
@@ -203,18 +217,11 @@
         The test on the poster was handwriting: a signature written with the glove off, and the same signature
         written again with it running.
       </p>
-
-      <figure class="psVideo">
-        <video controls preload="none" poster="/img/parkinsims_glove_poster.jpg" width="478" height="850">
-          <source src="/img/parkinsims_glove.mp4" type="video/mp4">
-        </video>
-        <figcaption>The actuator glove running.</figcaption>
-      </figure>
     </main>
 
     <nav class="pager" aria-label="Other entries">
       <a class="prev" href="/projects/stereoboy.html"><span class="label">&larr; Previous</span>StereoBoy: Modular Expandable MP3 Player</a>
-      <a class="next" href="/projects/fatigue-sleeve.html"><span class="label">Next &rarr;</span>Muscle Fatigue Sensing Sleeve</a>
+      <a class="next" href="/projects/fatigue-sleeve.html"><span class="label">Next &rarr;</span>SenSleeve: Muscle Fatigue Sensing Sleeve</a>
     </nav>
   </div>
 
@@ -222,6 +229,7 @@
   <script src="/projects/parkinsims/boards.js"></script>
   <script src="/projects/parkinsims/demo.js"></script>
   <script type="module" src="/projects/parkinsims/glove3d.js"></script>
+  <script type="module" src="/projects/parkinsims/housing3d.js"></script>
   <script src="/projects/parkinsims/study.js"></script>
 </body>
 
