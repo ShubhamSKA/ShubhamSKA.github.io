@@ -1,5 +1,5 @@
-// The aurora background, in development. Loaded after infinity.js, by the
-// canvas lab only.
+// ARCHIVED: not loaded by the site, only by the dev page (/dev/). Kept to look
+// at and work on later. Loaded after infinity.js.
 
 // ---- Aurora borealis -----------------------------------------------------------
 // The northern lights among the stars. A few curtains of light hang across
@@ -187,5 +187,5 @@ registerBackground("aurora", {
   start: startAurora,
   step: stepAurora,
   settings: aurora,
-  lab: true,
+  archived: true,
 });

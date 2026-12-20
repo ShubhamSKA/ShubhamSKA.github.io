@@ -1,5 +1,5 @@
-// The snake background, in development. Loaded after infinity.js, by the
-// canvas lab only.
+// ARCHIVED: not loaded by the site, only by the dev page (/dev/). Kept to look
+// at and work on later. Loaded after infinity.js.
 
 // ---- Snake -------------------------------------------------------------------
 // A snake, seen from above, that follows the cursor about. It moves the way
@@ -293,6 +293,6 @@ registerBackground("snake", {
   start: startSnake,
   step: stepSnake,
   settings: snake,
-  lab: true,
+  archived: true,
 });
 
