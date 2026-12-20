@@ -201,7 +201,7 @@ async function build() {
   arm.add(strap);
 
   // ---- the forearm board: perfboard, Pico 2, slide potentiometer, button, LED and buzzer ----
-  // Board frame: x across the arm, y out of it, z along it toward the elbow.
+  // Board frame: x across the arm, y out of it, z along it toward the elbow. The USB end points at the wrist.
   var board = new THREE.Group();
   placeOn(board, sleeveF, onSleeve(-0.15, 0), [0, 0, -1], 0.0015);
   arm.add(board);
@@ -238,7 +238,7 @@ async function build() {
   part(board, "Perfboard");
 
   var pico = new THREE.Group();
-  pico.position.set(0, 0.0016 + 0.0085, 0.009);
+  pico.position.set(0, 0.0016 + 0.0085, -0.009);
   var picoTex = canvasTexture(168, 408, function (g, w, h) {
     g.fillStyle = "#1f7a3f";
     g.fillRect(0, 0, w, h);
@@ -252,17 +252,14 @@ async function build() {
     }
     g.fillStyle = "#e9efe9";
     g.font = "bold 28px Arial";
-    g.save();
-    g.translate(w / 2 + 10, h * 0.62);
-    g.rotate(-Math.PI / 2);
-    g.fillText("Pico 2", 0, 0);
-    g.restore();
+    g.textAlign = "center";
+    g.fillText("Pico 2", w / 2, h * 0.7);
   });
   pico.add(block(0.021, 0.001, 0.051, new THREE.MeshStandardMaterial({ map: picoTex, roughness: 0.5 })));
   var chip = block(0.007, 0.0009, 0.007, plastic(0x111111, 0.35));
   chip.position.set(0, 0.001, -0.002);
   var usb = block(0.008, 0.0028, 0.006, metal());
-  usb.position.set(0, 0.001, 0.0235);
+  usb.position.set(0, 0.001, -0.0235);
   pico.add(chip, usb);
   // Header strips under it.
   [-0.0089, 0.0089].forEach(function (x) {
@@ -287,7 +284,7 @@ async function build() {
   part(pot, "Slide potentiometer: the fatigue set point");
 
   var button = new THREE.Group();
-  button.position.set(0.018, 0.0016, 0.004);
+  button.position.set(0.018, 0.0016, -0.004);
   button.add(block(0.006, 0.0034, 0.006, plastic(0x1a1a1a, 0.5)));
   var cap = disc(0.0018, 0.0016, plastic(0x3b3d42, 0.5));
   cap.position.y = 0.0034;
@@ -296,7 +293,7 @@ async function build() {
   part(button, "The button: once to exercise, twice to calibrate");
 
   var led = new THREE.Group();
-  led.position.set(0.004, 0.0016, -0.027);
+  led.position.set(0.004, 0.0016, 0.027);
   var ledMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.15, transmission: 0.6, thickness: 0.003,
     emissive: 0x000000, emissiveIntensity: 1 });
   var ledBody = disc(0.0025, 0.005, ledMat);
@@ -323,7 +320,7 @@ async function build() {
   part(led, "RGB LED");
 
   var buzz = new THREE.Group();
-  buzz.position.set(0.016, 0.0016, -0.024);
+  buzz.position.set(0.016, 0.0016, 0.024);
   buzz.add(disc(0.006, 0.0095, plastic(0x161616, 0.45), 32));
   var hole = disc(0.0012, 0.0002, plastic(0x000000, 0.9));
   hole.position.y = 0.0095;
@@ -338,8 +335,8 @@ async function build() {
 
   // A few of the jumpers on the board.
   var jumper = [0xd23a2a, 0xf07d1d, 0x1a1a1a, 0x2f9e44, 0x7d4bc4];
-  [[[-0.006, 0.019], [0.012, -0.02]], [[0.006, 0.02], [-0.016, -0.03]], [[0.008, -0.016], [0.02, 0.026]],
-    [[-0.008, -0.012], [0.004, -0.03]], [[0.009, 0.004], [0.022, 0.03]]].forEach(function (s, i) {
+  [[[-0.006, -0.019], [0.012, 0.02]], [[0.006, -0.02], [-0.016, 0.03]], [[0.008, 0.016], [0.02, -0.026]],
+    [[-0.008, 0.012], [0.004, 0.03]], [[0.009, -0.004], [0.022, -0.03]]].forEach(function (s, i) {
     var a = s[0], b = s[1];
     board.add(tube([[a[0], 0.0018, a[1]], [(a[0] + b[0]) / 2, 0.016, (a[1] + b[1]) / 2], [b[0], 0.0018, b[1]]],
       0.0005, plastic(jumper[i], 0.5), 24));
