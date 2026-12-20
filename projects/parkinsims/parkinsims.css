@@ -70,7 +70,12 @@
 
 /* ---- one housing, in 3D, or its picture where there is no WebGL ---- */
 .psHousing3d {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2;
+  touch-action: pan-y;
+}
+
+.psHousing3d canvas {
+  cursor: default;
 }
 
 .psHousing3d img {
@@ -113,7 +118,7 @@
   }
 
   .psHousing3d {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
   }
 }
 

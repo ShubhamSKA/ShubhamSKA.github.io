@@ -1,6 +1,6 @@
-// One actuator housing in 3D, with its base plate cut away: the servo arm swings, and the line it crosses is drawn
-// in and let out. The parts are the team's own CAD, the same ones glove3d.js puts on the hand. The swing is the
-// most the firmware ever commands, slowed down. The ring at the end can be pulled, and the reel takes it back.
+// One actuator housing in 3D, seen from straight above with its base plate cut away: the servo arm swings, and the
+// line it crosses is drawn in and let out. The parts are the team's own CAD, the same ones glove3d.js puts on the
+// hand. Left alone, the arm swings as far as the firmware ever commands, slowed down. It can also be dragged.
 import { THREE, createViewer, loadPacked, metal, ndc } from "/js/body3d.js";
 
 var fig = document.getElementById("demo-housing");
@@ -8,13 +8,15 @@ var host = fig && fig.querySelector(".psHousing3d");
 var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var D = Math.PI / 180;
 var SWING = 10 * D, PERIOD = 2200;
+// How far it can be dragged before it would touch a post or the wall.
+var LEAST = -30 * D, MOST_TURN = 40 * D;
 
 // The line's path, in millimetres, in the plane it runs in: x toward the exit, y across the housing. It goes
 // out of the reel, under the first fixed post, over the rod on the servo's arm, under the second post and out,
 // in the grooves the CAD has for it.
 var REEL = [14, -4], ROD1 = [29, -2], ROD2 = [50, -2], EXIT = [56.5, 0];
 var PIVOT = [31, 8], ARM = [12.45, -8.72], ROD_R = 2.7, TIP_R = 3.2;
-var FREE = 24, MAX_PULL = 18, STEP = 1;
+var FREE = 21, STEP = 1;
 
 function path(swing, ringX) {
   var c = Math.cos(swing), s = Math.sin(swing);
@@ -45,10 +47,11 @@ function lengthOf(pts) {
 
 async function build() {
   var parts = await loadPacked("/projects/parkinsims/node.bin");
-  // Far enough back to fit the housing and the line, whatever the shape of the figure.
-  var away = Math.max(0.15, 0.067 / (Math.tan(15 * D) * (host.clientWidth / host.clientHeight)));
-  var look = new THREE.Vector3(-0.16, 0.5, 1).setLength(away).add(new THREE.Vector3(0.033, 0, 0));
-  var view = createViewer(host, { fov: 30, position: look.toArray(), target: [0.033, 0, 0], zoom: false });
+  var view = createViewer(host, { fov: 20, position: [0.0357, 0, 0.17], target: [0.0357, 0, 0] });
+  // The view never turns, so a touch that misses the arm scrolls the page.
+  view.controls.enabled = false;
+  view.controls.dispose();
+  view.renderer.domElement.style.touchAction = "pan-y";
   host.classList.add("is3d");
   var scene = view.scene, camera = view.camera, canvas = view.renderer.domElement;
 
@@ -58,16 +61,17 @@ async function build() {
     new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0)));
   scene.add(node);
   var inner = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.45 });
-  // The base plate is the last 2 mm toward the viewer.
+  // The base plate is the last 2 mm toward the viewer. The shell is greyer than the print, to set off the arm.
   view.renderer.localClippingEnabled = true;
-  node.add(new THREE.Mesh(parts.shell, new THREE.MeshStandardMaterial({ color: 0xf1f0ec, flatShading: true,
+  node.add(new THREE.Mesh(parts.shell, new THREE.MeshStandardMaterial({ color: 0x9aa0a6, flatShading: true,
     roughness: 0.62, side: THREE.DoubleSide, clippingPlanes: [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.0032)] })));
   node.add(new THREE.Mesh(parts.inner, inner));
   var pivot = new THREE.Group();
   pivot.position.set(0.008, 0, -0.031);
   node.add(pivot);
-  var horn = new THREE.Mesh(parts.horn, new THREE.MeshStandardMaterial({ color: 0xdfe3e6, flatShading: true,
-    roughness: 0.5 }));
+  var armLook = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: 0.5,
+    emissive: 0xf0a63c, emissiveIntensity: 0 });
+  var horn = new THREE.Mesh(parts.horn, armLook);
   horn.position.set(-0.008, 0, 0.031);
   pivot.add(horn);
 
@@ -82,15 +86,13 @@ async function build() {
   scene.add(line);
   var ring = new THREE.Mesh(new THREE.TorusGeometry(0.0052, 0.0009, 12, 36), metal());
   scene.add(ring);
-  var grip = new THREE.Mesh(new THREE.SphereGeometry(0.011, 12, 8), new THREE.MeshBasicMaterial({ visible: false }));
-  scene.add(grip);
 
   var up = new THREE.Vector3(0, 1, 0), from = new THREE.Vector3(), to = new THREE.Vector3(), dir = new THREE.Vector3();
   var turn = new THREE.Quaternion(), size = new THREE.Vector3(), place = new THREE.Matrix4();
   var rest = lengthOf(path(0, 100));
-  function drawLine(swing, pull) {
+  function drawLine(swing) {
     // What the arm takes up comes from the ring's side.
-    var ringX = EXIT[0] + FREE + pull - (lengthOf(path(swing, 100)) - rest);
+    var ringX = EXIT[0] + FREE - (lengthOf(path(swing, 100)) - rest);
     var pts = path(swing, ringX), n = 0, seg = pts.length - 1, left = 0;
     // Measured back from the ring, so the colours travel with the line.
     from.set(pts[seg][0], pts[seg][1], 0);
@@ -120,58 +122,90 @@ async function build() {
     line.count = n;
     line.instanceMatrix.needsUpdate = true;
     ring.position.set(ringX / 1000 + 0.0052, 0, LINE_Z);
-    grip.position.copy(ring.position);
   }
 
-  // ---- pulling the ring ----
-  var ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3();
-  var pull = 0, drag = null;
-  function onRing(e) {
+  // ---- dragging the arm ----
+  var ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
+  var swing = 0, off = 0, drag = null;
+  var armLength = Math.hypot(ARM[0], ARM[1]), armRest = Math.atan2(ARM[1], ARM[0]);
+  // The pointer from the servo's shaft, in millimetres.
+  function reach(e) {
     ray.setFromCamera(ndc(e, canvas), camera);
-    return ray.intersectObject(grip)[0];
+    return ray.ray.intersectPlane(plane, hit) ? [hit.x * 1000 - PIVOT[0], hit.y * 1000 - PIVOT[1]] : null;
   }
-  function reachX(e) {
-    ray.setFromCamera(ndc(e, canvas), camera);
-    return ray.ray.intersectPlane(plane, hit) ? hit.x * 1000 : null;
+  function onArm(e, slack) {
+    var p = reach(e);
+    if (!p) return false;
+    var a = armRest + swing, along = p[0] * Math.cos(a) + p[1] * Math.sin(a), across = p[1] * Math.cos(a) - p[0] * Math.sin(a);
+    return along > 2 && along < armLength + slack && Math.abs(across) < slack;
   }
-  host.addEventListener("pointerdown", function (e) {
-    var h = e.button === 0 && onRing(e);
-    if (!h) return;
-    e.stopPropagation();
+  function wrap(a) {
+    return Math.atan2(Math.sin(a), Math.cos(a));
+  }
+  function lit(on) {
+    armLook.emissiveIntensity = on ? 0.35 : 0;
+  }
+  canvas.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1 && onArm(e.touches[0], 8)) e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener("pointerdown", function (e) {
+    if (drag || e.button !== 0 || !onArm(e, e.pointerType === "mouse" ? 4.5 : 8)) return;
     e.preventDefault();
-    plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()).negate(), h.point);
-    drag = { id: e.pointerId, from: h.point.x * 1000 - pull };
+    var p = reach(e);
+    drag = { id: e.pointerId, from: Math.atan2(p[1], p[0]) - swing };
     try {
-      host.setPointerCapture(e.pointerId);
+      canvas.setPointerCapture(e.pointerId);
     } catch (err) { /* a pointer the browser no longer tracks */ }
     host.classList.add("isGrabbing");
-  }, true);
-  host.addEventListener("pointermove", function (e) {
+    lit(true);
+  });
+  canvas.addEventListener("pointermove", function (e) {
     if (drag && e.pointerId === drag.id) {
-      var x = reachX(e);
-      if (x !== null) pull = Math.max(0, Math.min(MAX_PULL, x - drag.from));
-    } else if (e.pointerType === "mouse" && !e.buttons) host.classList.toggle("canGrab", !!onRing(e));
+      var p = reach(e);
+      if (p && Math.hypot(p[0], p[1]) > 2) {
+        swing = Math.max(LEAST, Math.min(MOST_TURN, wrap(Math.atan2(p[1], p[0]) - drag.from)));
+      }
+    } else if (!drag && e.pointerType === "mouse") {
+      var over = onArm(e, 4.5);
+      host.classList.toggle("canGrab", over);
+      lit(over);
+    }
   });
   function release(e) {
     if (!drag || e.pointerId !== drag.id) return;
     drag = null;
+    off = swing - own();
     host.classList.remove("isGrabbing");
+    lit(false);
   }
-  host.addEventListener("pointerup", release);
-  host.addEventListener("pointercancel", release);
-  host.addEventListener("dblclick", view.resetView);
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("pointerleave", function () {
+    if (!drag) lit(false);
+  });
 
   // ---- every frame, while it is on screen ----
-  var raf = 0, last = 0, clock = 0, visible = false;
+  var raf = 0, last = 0, clock = 0, visible = false, shape = 0;
+  function own() {
+    return reduce ? 0 : SWING * Math.sin(2 * Math.PI * clock / PERIOD);
+  }
   function frame(t) {
     raf = 0;
     var dt = last ? Math.min(t - last, 100) : 16;
     last = t;
-    clock += dt;
-    if (!drag) pull *= Math.exp(-dt / 90);
-    var swing = reduce ? 0 : SWING * Math.sin(2 * Math.PI * clock / PERIOD);
+    if (!drag) {
+      // Let go, it eases back into its own swing.
+      clock += dt;
+      off *= Math.exp(-dt / 180);
+      swing = own() + off;
+    }
     pivot.rotation.y = -swing;
-    drawLine(swing, pull);
+    drawLine(swing);
+    if (camera.aspect !== shape) {
+      // Far enough back to fit the housing and the line.
+      shape = camera.aspect;
+      camera.position.z = 0.0625 / (Math.tan(10 * D) * shape);
+    }
     view.render();
     if (visible) raf = requestAnimationFrame(frame);
   }
@@ -182,9 +216,9 @@ async function build() {
       raf = requestAnimationFrame(frame);
     }
   }).observe(host);
-  window.ParkinSimsHousing = { view: view, pulled: function () {
-    return pull;
-  } };
+  window.ParkinSimsHousing = { view: view, angle: function () {
+    return swing / D;
+  }, ring: ring };
 }
 
 // Built when it is about to be seen. Without WebGL, the picture stays.
