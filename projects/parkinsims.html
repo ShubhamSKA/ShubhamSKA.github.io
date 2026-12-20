@@ -7,13 +7,13 @@
 
   <title>ParkinSims: Parkinson's Tremor Simulator | Shubham Saluja Kumar Agarwal</title>
   <meta name="description"
-    content="A pair of gloves that gives the wearer a Parkinsonian rest tremor, which grows with their stress and eases when they move. Try the glove and its phone dashboard in the browser." />
+    content="A pair of gloves that gives the wearer a Parkinsonian rest tremor, which grows with their stress and eases when they move. Try the glove in the browser." />
   <link rel="canonical" href="https://shubhamska.github.io/projects/parkinsims.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:title" content="ParkinSims: Parkinson's Tremor Simulator | Shubham Saluja Kumar Agarwal" />
   <meta property="og:description"
-    content="A pair of gloves that gives the wearer a Parkinsonian rest tremor, which grows with their stress and eases when they move. Try the glove and its phone dashboard in the browser." />
+    content="A pair of gloves that gives the wearer a Parkinsonian rest tremor, which grows with their stress and eases when they move. Try the glove in the browser." />
   <meta property="og:url" content="https://shubhamska.github.io/projects/parkinsims.html" />
   <meta property="og:image" content="https://shubhamska.github.io/img/og-card.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -73,63 +73,16 @@
 
       <figure class="demo" id="demo-parkinsims">
         <div class="demoStage">
-          <div class="psStage">
-            <div class="psLeft">
-              <div class="psView">
-                <div class="psHand3d" role="img"
-                  aria-label="A right hand, palm down, wearing the actuator glove: five white servo housings strapped over the top of the wrist, with a line from each to a band on a finger or the thumb.">
-                  <p class="psNo3d">The 3D glove needs WebGL, and loads three.js from cdn.jsdelivr.net.</p>
-                </div>
-                <div class="psViewBar">
-                  <label class="psCheck"><input type="checkbox" name="xray" checked /> See inside the housings</label>
-                  <button type="button" class="psHome">Reset view</button>
-                </div>
-              </div>
-              <p class="psReadout" aria-live="polite"></p>
-              <div>
-                <svg class="psScope" viewBox="0 0 380 138" role="img"
-                  aria-label="The angle commanded to each of the five servos over the last second."></svg>
-                <ul class="psKey">
-                  <li><span class="psSwatch psSwatchFingers"></span>Fingers 1 to 4</li>
-                  <li><span class="psSwatch psSwatchThumb"></span>Thumb</li>
-                </ul>
-              </div>
-              <div class="psWearer">
-                <p class="psHead">The wearer</p>
-                <label class="psCheck"><input type="checkbox" name="auto" checked /> Runs by itself</label>
-                <label class="psRange" for="psBpm">
-                  <span>Heart rate</span><output for="psBpm"></output>
-                  <input id="psBpm" name="bpm" type="range" min="45" max="160" step="1" value="95" />
-                </label>
-                <label class="psRange" for="psGsr">
-                  <span>Skin response (raw)</span><output for="psGsr"></output>
-                  <input id="psGsr" name="gsr" type="range" min="1000" max="3000" step="10" value="1750" />
-                </label>
-                <label class="psCheck">
-                  <input type="checkbox" name="finger" checked /> Finger on the pulse sensor
-                </label>
-                <div class="psMove">
-                  <span class="psMoveTop"><span>Movement</span><span class="psMoveValue"></span></span>
-                  <span class="psMeter"><i></i></span>
-                </div>
-                <p class="psHint">Drag the hand to move it, beside it to turn, scroll to zoom.</p>
-                <button type="button" class="psMotion" hidden>Use this phone as the IMU</button>
-              </div>
-            </div>
-            <div class="psPhone">
-              <div class="psAddress">192.168.4.1</div>
-              <iframe title="The Feather Vitals dashboard on the wearer's phone"
-                data-src="/projects/parkinsims/dashboard.html"></iframe>
-            </div>
+          <div class="psHand3d" role="img"
+            aria-label="A right hand, palm down, wearing the actuator glove: five servo housings strapped over the top of the wrist, with a line from each to a band on a finger or the thumb. The fingers shake, and settle while the hand moves.">
+            <p class="psNo3d">The 3D glove needs WebGL, and loads three.js from cdn.jsdelivr.net.</p>
           </div>
+          <svg class="psScope" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
         <figcaption>
-          <span>
-            Both boards' firmware and the phone's own dashboard. It runs by itself: grab the hand or move a
-            slider to take over.
-          </span>
+          <span>Grab the hand and move it: the tremor eases.</span>
           <div class="demoControls">
-            <button type="button" class="psReset">Reset both boards</button>
+            <button type="button" class="psToggle">Stop the tremor</button>
           </div>
         </figcaption>
       </figure>
@@ -193,8 +146,8 @@
         A real tremor is not steady. It gets worse with stress and tiredness, and it quietens when the hand
         moves with purpose, reaching for something or picking it up. A simulator that only shook would teach
         the wrong lesson, so ParkinSims listens. A motion sensor on the shaking hand notices deliberate movement,
-        and a pulse sensor and skin-response electrodes give a rough guess at stress. The tremor grows and fades
-        with both, as it does in the demo above. The stress half is still an experiment, and was left out of the
+        and a pulse sensor and skin-response electrodes give a rough guess at stress. The tremor grows with
+        stress and eases with movement. The stress half is still an experiment, and was left out of the
         study.
       </p>
 
@@ -215,7 +168,7 @@
       <h2>Two boards and a phone</h2>
       <p>
         The sensing glove's board makes its own Wi-Fi hotspot. The wearer's phone joins it and shows a live
-        dashboard, the one in the demo: heart rate, skin response, how stressed the wearer seems and what the
+        dashboard: heart rate, skin response, how stressed the wearer seems and what the
         tremor is doing, with a switch to turn it on and off. The board on the shaking glove joins the same
         hotspot, fetches the latest readings and sets the tremor from them. Nothing leaves the two gloves and
         the phone. If the readings stop arriving, the glove falls back to a steady, moderate tremor rather than

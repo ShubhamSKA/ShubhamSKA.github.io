@@ -1,5 +1,5 @@
-/* The ParkinSims figure: the glove and its traces on the left, the phone dashboard on the right. Builds on
-   the shared .demo styles in /css/demos.css. */
+/* The ParkinSims figures: the glove over its five waves, and the study. Builds on the shared .demo
+   styles in /css/demos.css. */
 
 .demo {
   --ps-finger1: #d4f5b3;
@@ -27,33 +27,11 @@
   container-type: inline-size;
 }
 
-.psStage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1.5rem 2rem;
-  align-items: stretch;
-  padding: 1.5rem 1.5rem 1.25rem;
-}
-
-.psLeft {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
 /* ---- the glove, in 3D ---- */
-.psView {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
 .psHand3d {
   position: relative;
   width: 100%;
-  aspect-ratio: 5 / 4;
-  border-radius: 6px;
+  aspect-ratio: 16 / 10;
   background: radial-gradient(ellipse at 50% 45%, var(--d-faint), transparent 70%);
   touch-action: none;
   user-select: none;
@@ -90,57 +68,17 @@
   display: none;
 }
 
-.psViewBar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  font-size: 0.88rem;
-  color: var(--d-muted);
-}
-
-/* ---- readout and traces ---- */
-.demo .psReadout {
-  margin: 0;
-  min-height: 1.6em;
-  text-align: center;
-  font-size: 0.95rem;
-  color: var(--d-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.psScope {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.psGrid {
-  stroke: var(--d-faint);
-  stroke-width: 1;
-}
-
-.psGridMid {
-  stroke: var(--d-faint);
-  stroke-width: 1;
-  stroke-dasharray: 4 4;
-}
-
-.psAxis {
-  font: 12px Roboto, Arial, sans-serif;
-  fill: var(--d-muted);
-}
-
-.psOff {
-  font-size: 13px;
+/* ---- the waves ---- */
+.demoStage svg.psScope {
+  height: 5.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .psTrace {
   fill: none;
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linejoin: round;
-  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .psTrace0 { stroke: var(--ps-finger1); }
@@ -148,195 +86,11 @@
 .psTrace2 { stroke: var(--ps-finger3); }
 .psTrace3 { stroke: var(--ps-finger4); }
 
-.psTrace4 {
-  stroke: var(--ps-thumb);
-  stroke-width: 2.2;
-  stroke-dasharray: 6 5;
-}
+.psTrace4 { stroke: var(--ps-thumb); }
 
-.psKey {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem 1.4rem;
-  list-style: none;
-  margin: 0.35rem 0 0;
-  padding: 0;
-  font-size: 0.85rem;
-  color: var(--d-muted);
-}
-
-.psKey li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.psSwatch {
-  display: inline-block;
-  width: 1.8rem;
-  height: 0.3rem;
-  border-radius: 2px;
-}
-
-.psSwatchFingers {
-  background: linear-gradient(90deg, var(--ps-finger1), var(--ps-finger2), var(--ps-finger3), var(--ps-finger4));
-}
-
-.psSwatchThumb {
-  background: repeating-linear-gradient(90deg, var(--ps-thumb) 0 6px, transparent 6px 10px);
-}
-
-/* ---- the wearer ---- */
-.psWearer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.9rem 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--d-faint);
-  font-size: 0.9rem;
-  color: var(--d-muted);
-}
-
-.psWearer .psHead {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.psRange {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.2rem 0.5rem;
-}
-
-.psRange output {
-  color: var(--d-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.psRange input {
-  flex: 1 1 100%;
-  accent-color: var(--accent);
-}
-
-.psCheck {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  cursor: pointer;
-}
-
-.psCheck input {
-  accent-color: var(--accent);
-  width: 1.05rem;
-  height: 1.05rem;
-}
-
-.psMove {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.psMoveTop {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.psMoveValue {
-  color: var(--d-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.psMeter {
-  display: block;
-  height: 0.4rem;
-  border-radius: 3px;
-  background: var(--d-faint);
-  overflow: hidden;
-}
-
-.psMeter i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--accent);
-}
-
-.psWearer .psHint {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 0.85rem;
-}
-
-.demo .psMotion {
-  justify-self: start;
-  grid-column: 1 / -1;
-}
-
-/* ---- the phone ---- */
-/* Beside the glove the phone runs the full height of that column; stacked under it, it has a height of its
-   own. */
-.psPhone {
-  display: flex;
-  flex-direction: column;
-  width: 17.5rem;
-  max-height: 46rem;
-  padding: 0.65rem 0.55rem 0.8rem;
-  border-radius: 2.3rem;
-  background: #0b0c0d;
-  border: 2px solid #2c2e31;
-  box-shadow: inset 0 0 0 1px #3a3d41;
-}
-
-.psAddress {
-  margin: 0.35rem auto 0.5rem;
-  width: max-content;
-  padding: 0.15rem 0.9rem;
-  border-radius: 1rem;
-  background: #1d2124;
-  color: #b9c3c6;
-  font: 0.72rem ui-monospace, Consolas, monospace;
-}
-
-.psPhone iframe {
-  display: block;
-  flex: 1 1 auto;
-  width: 100%;
-  min-height: 30rem;
-  border: 0;
-  border-radius: 0 0 1.7rem 1.7rem;
-  background: #101b21;
-}
-
-@container (max-width: 40rem) {
-  .psStage {
-    grid-template-columns: 1fr;
-  }
-
-  .psPhone {
-    justify-self: center;
-    width: min(17.5rem, 100%);
-  }
-
-  .psPhone iframe {
-    flex: 0 0 auto;
-    height: 34rem;
-  }
-}
-
-@container (max-width: 26rem) {
-  .psStage {
-    padding: 1.1rem 0.9rem 1rem;
-  }
-
-  .psWearer {
-    grid-template-columns: 1fr;
+@container (max-width: 34rem) {
+  .psHand3d {
+    aspect-ratio: 1;
   }
 }
 

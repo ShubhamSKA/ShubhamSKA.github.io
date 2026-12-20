@@ -1,8 +1,7 @@
 // The sleeve in 3D: a right arm held out palm up with a dumbbell, in a black compression sleeve carrying the
 // RP2350 board, slide potentiometer, button, RGB LED and buzzer on the forearm, the MyoWare beside them, the
 // MPU6050 next to the electrodes. The two EMG electrodes on the biceps, the reference at the elbow and the
-// MAX30102 under the biceps are inside the sleeve, on the skin; "See inside the sleeve" (on by default) makes
-// the fabric translucent. demo.js runs the simulation and calls render3d() every frame; the arm, the light,
+// MAX30102 under the biceps are inside the sleeve, on the skin, seen through translucent fabric. demo.js runs the simulation and calls render3d() every frame; the arm, the light,
 // the buzzer and the slider follow it.
 import { THREE, createViewer, skinMaterial, fabricMaterial, plastic, metal, tube, alongSurface, placeOn, ndc,
   meshField } from "/js/body3d.js";
@@ -449,7 +448,7 @@ async function build() {
   buildPlates(api.sim.status().load);
   part(bell, "Dumbbell");
 
-  // ---- labels on hover, and pressing the button by clicking it ----
+  // ---- labels on hover ----
   var tip = document.createElement("div");
   tip.className = "fsTip";
   host.appendChild(tip);
@@ -481,7 +480,6 @@ async function build() {
     lastHover = t;
     var o = pick(e);
     showTip(o, e);
-    host.classList.toggle("onButton", o === button);
   });
   host.addEventListener("pointerleave", function () {
     tip.classList.remove("on");
@@ -491,18 +489,15 @@ async function build() {
   });
   host.addEventListener("pointerup", function (e) {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-    var o = pick(e);
-    if (o === button) api.press();
     if (e.pointerType !== "mouse") {
-      showTip(o, e);
+      showTip(pick(e), e);
       clearTimeout(tipTimer);
       tipTimer = setTimeout(function () {
         tip.classList.remove("on");
       }, 2200);
     }
   });
-  var homeBtn = fig.querySelector(".fsHome");
-  if (homeBtn) homeBtn.addEventListener("click", function () {
+  host.addEventListener("dblclick", function () {
     // The home view is for the arm hanging; carry it to wherever the arm is now.
     view.resetView();
     shift.subVectors(lastFollow, homeFollow);
@@ -510,23 +505,12 @@ async function build() {
     camera.position.add(shift);
   });
 
-  // ---- see inside: the fabric turns translucent over the skin, the electrodes and their leads ----
-  var inside = fig.querySelector('input[name="inside"]'), innerSkin = null;
-  function applyInside() {
-    var on = !!(inside && inside.checked);
-    if (on && !innerSkin) {
-      // The skin under the sleeve, only meshed when it is first wanted.
-      innerSkin = new THREE.Mesh(meshField(bodyF, [-0.065, -0.065, -0.482], [0.065, 0.065, -0.03], 0.003), skin);
-      arm.add(innerSkin);
-    }
-    if (innerSkin) innerSkin.visible = on;
-    sleeveMat.transparent = on;
-    sleeveMat.opacity = on ? 0.4 : 1;
-    sleeveMat.depthWrite = !on;
-    sleeveMat.needsUpdate = true;
-  }
-  if (inside) inside.addEventListener("change", applyInside);
-  applyInside();
+  // ---- see inside: the fabric is translucent over the skin, the electrodes and their leads ----
+  arm.add(new THREE.Mesh(meshField(bodyF, [-0.065, -0.065, -0.482], [0.065, 0.065, -0.03], 0.003), skin));
+  sleeveMat.transparent = true;
+  sleeveMat.opacity = 0.4;
+  sleeveMat.depthWrite = false;
+  sleeveMat.needsUpdate = true;
 
   // ---- every frame ----
   var pressedAt = -1e9, wavePhase = 0, col = new THREE.Color();

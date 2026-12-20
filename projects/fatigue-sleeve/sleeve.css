@@ -1,25 +1,19 @@
-/* The sleeve figure: the arm in 3D beside the board's controls, and the live traces under both. Builds on the
+/* The sleeve figures: the arm in 3D over one bar, the spectrum and the network. Builds on the
    shared .demo styles in /css/demos.css. */
 
 .demo {
-  --fs-emg: #4fc3c9;
   --fs-x: #ff8a65;
   --fs-y: #ffd54f;
   --fs-z: #9fa8ff;
-  --fs-ppg: #ef5350;
   --fs-score: #7bd88f;
-  --fs-truth: #c9ccd1;
   --fs-set: #ff6b6b;
 }
 
 :root[data-theme="light"] .demo {
-  --fs-emg: #00838f;
   --fs-x: #d84315;
   --fs-y: #a07800;
   --fs-z: #3949ab;
-  --fs-ppg: #c62828;
   --fs-score: #2e7d32;
-  --fs-truth: #6b7076;
   --fs-set: #d32f2f;
 }
 
@@ -27,26 +21,11 @@
   container-type: inline-size;
 }
 
-.fsStage {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(15rem, 1fr);
-  gap: 1.25rem 1.75rem;
-  padding: 1.5rem 1.5rem 0.5rem;
-}
-
 /* ---- the arm ---- */
-.fsView {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
 .fsView3d {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 6px;
+  aspect-ratio: 16 / 9;
   background: radial-gradient(ellipse at 50% 45%, var(--d-faint), transparent 70%);
   touch-action: none;
   user-select: none;
@@ -57,10 +36,6 @@
   position: absolute;
   inset: 0;
   cursor: move;
-}
-
-.fsView3d.onButton canvas {
-  cursor: pointer;
 }
 
 .fsNo3d {
@@ -98,223 +73,45 @@
   opacity: 0.94;
 }
 
-.fsViewBar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  font-size: 0.85rem;
-  color: var(--d-muted);
+/* ---- the one bar ---- */
+.fsGauge {
+  --state: var(--d-muted);
+  padding: 0.25rem 1.5rem 1.6rem;
 }
 
-/* ---- the panel ---- */
-.fsPanel {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-  font-size: 0.9rem;
-  color: var(--d-muted);
+.fsGauge[data-state="fresh"] { --state: var(--fs-score); }
+.fsGauge[data-state="tiring"] { --state: var(--fs-y); }
+.fsGauge[data-state="stop"] { --state: var(--fs-set); }
+
+.demo .fsWord {
+  margin: 0 0 0.6rem;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--state);
+  transition: color 0.3s;
 }
 
-.demo .fsReadout {
-  margin: 0;
-  font-size: 1.05rem;
-  color: var(--d-ink);
-}
-
-.demo .fsHint {
-  margin: -0.5rem 0 0;
-  min-height: 4.2em;
-  font-size: 0.88rem;
-  line-height: 1.4;
-}
-
-.fsBoard,
-.fsWearer {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--d-faint);
-}
-
-.fsHead {
-  margin: 0;
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.demo .fsPress {
-  align-self: stretch;
-  padding: 0.55rem 1rem;
-  font-size: 0.95rem;
-}
-
-.fsStat,
-.fsStatTop {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.fsStat > :last-child,
-.fsStatTop > :last-child,
-.fsRange output {
-  color: var(--d-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.fsLedWrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.fsLed {
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: 50%;
-  background: var(--d-faint);
-}
-
-.fsLed.on {
-  box-shadow: 0 0 0.5rem currentColor;
-}
-
-.fsRange {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.2rem 0.5rem;
-}
-
-.fsRange input {
-  flex: 1 1 100%;
-  accent-color: var(--accent);
-}
-
-.fsTruth {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.fsMeter {
+.fsBar {
   display: block;
-  height: 0.4rem;
-  border-radius: 3px;
+  height: 0.7rem;
+  border-radius: 0.35rem;
   background: var(--d-faint);
   overflow: hidden;
 }
 
-.fsMeter i {
+.fsBar i {
   display: block;
   height: 100%;
   width: 0;
-  background: var(--fs-truth);
+  border-radius: inherit;
+  background: var(--state);
+  transition: background-color 0.3s;
 }
 
-.fsOptions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--d-faint);
-}
-
-.fsSpeed {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.fsSpeed legend {
-  float: left;
-  padding: 0;
-  margin-right: 0.25rem;
-}
-
-.fsSpeed label,
-.fsCheck {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  cursor: pointer;
-}
-
-.fsSpeed input,
-.fsCheck input {
-  accent-color: var(--accent);
-}
-
-/* ---- the traces ---- */
-.fsTraces {
-  padding: 0.75rem 1.5rem 1.25rem;
-}
-
-.demoStage canvas.fsPlot {
-  display: block;
-  width: 100%;
-  height: 22rem;
-}
-
-.fsKey {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.3rem 1.3rem;
-  list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0;
-  font-size: 0.82rem;
-  color: var(--d-muted);
-}
-
-.fsKey li {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.fsSwatch {
-  display: inline-block;
-  width: 1.6rem;
-  height: 0.28rem;
-  border-radius: 2px;
-}
-
-.fsSwX { background: var(--fs-x); }
-.fsSwY { background: var(--fs-y); }
-.fsSwZ { background: var(--fs-z); }
-.fsSwScore { background: var(--fs-score); }
-.fsSwSet { background: repeating-linear-gradient(90deg, var(--fs-set) 0 5px, transparent 5px 9px); }
-.fsSwTruth { background: repeating-linear-gradient(90deg, var(--fs-truth) 0 2px, transparent 2px 5px); }
-
-@container (max-width: 44rem) {
-  .fsStage {
-    grid-template-columns: 1fr;
-  }
-
-  .demo .fsHint {
-    min-height: 0;
-  }
-}
-
-@container (max-width: 26rem) {
-  .fsStage {
-    padding: 1.1rem 0.9rem 0.5rem;
-  }
-
-  .fsTraces {
-    padding: 0.5rem 0.9rem 1rem;
+@container (max-width: 34rem) {
+  .fsView3d {
+    aspect-ratio: 5 / 4;
   }
 }
 
@@ -348,24 +145,6 @@ figure.fsVideo figcaption {
   padding: 1rem 1.5rem 1.25rem;
 }
 
-.demo .fsNetStatus {
-  margin: 0 0 1rem;
-  min-height: 3em;
-  font-size: 0.92rem;
-  color: var(--d-ink);
-}
-
 .demoStage canvas.fsNet {
   height: 300px;
 }
-
-.fsDot {
-  display: inline-block;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-}
-
-.fsDotCal { background: var(--d-muted); }
-.fsDotNow { background: var(--fs-score); }
-.fsSwDiag { background: repeating-linear-gradient(90deg, var(--d-muted) 0 5px, transparent 5px 9px); }

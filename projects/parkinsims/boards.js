@@ -1,5 +1,5 @@
-// The two ESP32 boards of ParkinSims, ported from their firmware so the phone dashboard on the page has
-// something real to talk to.
+// The two ESP32 boards of ParkinSims, ported from their firmware, so the glove on the page shakes the way the
+// real one does.
 //
 // The sensor board (FeatherVitals.ino and StressModel.h) reads the pulse and skin response, hosts the
 // Wi-Fi hotspot and serves the dashboard and its /api/ routes. The actuator board (FeatherServo.ino and
@@ -432,7 +432,7 @@
     }
 
     // The IMU's movement measure. The firmware gets dynamic acceleration and gyro speed from the LSM6DS3;
-    // here the page supplies the same dimensionless figure from the pointer or the phone's own sensors.
+    // here the page supplies the same dimensionless figure from the pointer.
     function updateMovement(dt) {
       var raw = Math.min(1000, Math.max(0, body.movementRaw()));
       servo.movement += (dt / (0.2 + dt)) * (raw - servo.movement);

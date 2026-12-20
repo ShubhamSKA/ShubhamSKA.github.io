@@ -1,5 +1,5 @@
 // The network figure: the small network the sleeve above trained on its calibration, drawn as it reads each
-// window of an exercise, beside how it reads the windows it was trained on. demo.js runs the simulation and
+// window of an exercise. demo.js runs the simulation and
 // calls drawNetwork() every frame; this only draws what the predictor in predictive.js holds.
 var fig = document.getElementById("demo-network");
 var api = window.SleeveDemo;
@@ -8,11 +8,6 @@ if (fig && api) run();
 function run() {
   var canvas = fig.querySelector(".fsNet");
   var ctx = canvas.getContext("2d");
-  var statusEl = fig.querySelector(".fsNetStatus");
-  fig.querySelector(".fsNetPress").addEventListener("click", function () {
-    api.press();
-  });
-
   // Inputs 0 to 5 are the readings, 6 to 11 their change since early in the hold, 12 to 17 their recent
   // change, and 18 and 19 the red and infrared pulse. Each has a row and a column.
   var ROWS = ["EMG power", "EMG frequency", "Shake", "Turning, 4–12 Hz", "Turning, 12–25 Hz", "Sag",
@@ -37,22 +32,18 @@ function run() {
   readColors();
   new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-  // ---- layout: the network and the plot side by side, or stacked when narrow ----
-  var W = 0, H = 0, wide = true;
+  // ---- layout ----
+  var W = 0, H = 300;
   function size() {
     var w = canvas.clientWidth;
     if (!w) return false;
-    wide = w >= 620;
-    var h = wide ? 300 : 300 + 24 + 230;
-    if (canvas.style.height !== h + "px") canvas.style.height = h + "px";
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(H * dpr)) {
       canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      canvas.height = Math.round(H * dpr);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     W = w;
-    H = h;
     return true;
   }
   new ResizeObserver(function () {
@@ -182,84 +173,8 @@ function run() {
     ctx.textAlign = "left";
   }
 
-  // ---- its reading of the calibration it learned from, and of this exercise ----
-  function drawFit(A, m, optical, trail) {
-    ctx.font = "12px Roboto, Arial, sans-serif";
-    var x0 = A.x + 40, x1 = A.x + A.w - 8, y0 = A.y + 26, y1 = A.y + A.h - 34;
-    function X(v) {
-      return x0 + Math.max(0, Math.min(1.05, v)) * (x1 - x0) / 1.05;
-    }
-    function Y(v) {
-      return y1 - (Math.max(-0.2, Math.min(1.2, v)) + 0.2) / 1.4 * (y1 - y0);
-    }
-    ctx.fillStyle = colors["--d-muted"];
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "left";
-    ctx.fillText("Its reading against the clock", A.x, A.y + 8);
-    // Axes and ticks.
-    ctx.strokeStyle = colors["--d-faint"];
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x0 + 0.5, y0);
-    ctx.lineTo(x0 + 0.5, y1 + 0.5);
-    ctx.lineTo(x1, y1 + 0.5);
-    ctx.stroke();
-    ctx.textAlign = "right";
-    [0, 0.5, 1].forEach(function (v) {
-      ctx.fillText(String(v), x0 - 6, Y(v));
-    });
-    ctx.textAlign = "center";
-    [0, 0.5, 1].forEach(function (v) {
-      ctx.fillText(String(v), X(v), y1 + 12);
-    });
-    ctx.fillText("how far through the hold (the clock)", (x0 + x1) / 2, y1 + 27);
-    ctx.save();
-    ctx.translate(A.x + 8, (y0 + y1) / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillText("reading", 0, 0);
-    ctx.restore();
-    // Where a perfect reading would sit.
-    ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = colors["--d-muted"];
-    ctx.beginPath();
-    ctx.moveTo(X(0), Y(0));
-    ctx.lineTo(X(1), Y(1));
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    if (m.fit) {
-      m.fit.points.forEach(function (p) {
-        var v = optical ? p[2] : p[1];
-        if (v === v) dot(X(p[0]), Y(v), 2.4, colors["--d-muted"], 0.9);
-      });
-    } else {
-      ctx.fillStyle = colors["--d-muted"];
-      ctx.fillText("Calibrate to see this.", (x0 + x1) / 2, (y0 + y1) / 2);
-    }
-    if (trail.length) {
-      ctx.strokeStyle = colors["--fs-score"];
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      trail.forEach(function (p, i) {
-        if (i) ctx.lineTo(X(p[0]), Y(p[1]));
-        else ctx.moveTo(X(p[0]), Y(p[1]));
-      });
-      ctx.stroke();
-      var last = trail[trail.length - 1];
-      dot(X(last[0]), Y(last[1]), 4.5, colors["--fs-score"], 1, colors["--d-ink"]);
-    }
-  }
-
-  // ---- what it says ----
-  function describe(s, m, r, live) {
-    if (s.state === 2) return s.resting ? "Calibrating: resting." : "Calibrating: collecting windows.";
-    if ((s.state === 4 || s.state === 5) && live) return "Reading the exercise" + (r.optical ? ", with the pulse." : ".");
-    if (s.state === 4) return "Exercising.";
-    return m.fit ? "Trained." : "Not trained yet.";
-  }
-
   // ---- every frame, drawn only when something has changed ----
-  var lastPred = null, lastCount = -1, lastFit = null, lastState = -1, lastTrail = null, lastText = "";
+  var lastPred = null, lastCount = -1, lastFit = null, lastState = -1, lastTrail = null;
   function draw(s) {
     s = s || api.sim.status();
     var pred = api.sim.predictor(), m = pred.models(), r = pred.report, trail = r.trail;
@@ -271,23 +186,13 @@ function run() {
     lastCount = r.count;
     lastTrail = trail;
     var live = (s.state === 4 || s.state === 5) && trail.length > 0;
-    var text = describe(s, m, r, live);
-    if (text !== lastText) {
-      statusEl.textContent = text;
-      lastText = text;
-    }
     if (!dirty || !size()) return;
     dirty = false;
     var optical = live ? r.optical : !!m.optical;
     var model = m.fit ? (optical ? m.optical : m.base) : null;
     ctx.clearRect(0, 0, W, H);
-    if (wide) {
-      drawNet({ x: 0, y: 0, w: W * 0.58, h: H }, model, optical ? 20 : 18, live, r);
-      drawFit({ x: W * 0.63, y: 0, w: W * 0.37, h: H }, m, optical, trail);
-    } else {
-      drawNet({ x: 0, y: 0, w: W, h: 300 }, model, optical ? 20 : 18, live, r);
-      drawFit({ x: 0, y: 324, w: W, h: 230 }, m, optical, trail);
-    }
+    var w = Math.min(W, 720);
+    drawNet({ x: (W - w) / 2, y: 0, w: w, h: H }, model, optical ? 20 : 18, live, r);
   }
   api.drawNetwork = draw;
   if (api.watch) api.watch(fig);

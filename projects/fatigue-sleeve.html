@@ -75,83 +75,17 @@
 
       <figure class="demo" id="demo-sleeve">
         <div class="demoStage">
-          <div class="fsStage">
-            <div class="fsView">
-              <div class="fsView3d" role="img"
-                aria-label="A right arm held out palm up with a dumbbell, in a see-through black sleeve: the perfboard and MyoWare on the forearm, the IMU on the biceps and a red strap on the upper arm. Inside the sleeve, on the skin, are two electrodes on the biceps, the reference at the elbow and the pulse sensor under the biceps, their wires coming through the sleeve.">
-                <p class="fsNo3d">The 3D sleeve needs WebGL, and loads three.js from cdn.jsdelivr.net.</p>
-              </div>
-              <div class="fsViewBar">
-                <span>Drag to turn, scroll to zoom.</span>
-                <label class="fsCheck"><input type="checkbox" name="inside" checked /> See inside the sleeve</label>
-                <button type="button" class="fsHome">Reset view</button>
-              </div>
-            </div>
-
-            <div class="fsPanel">
-              <p class="fsReadout" aria-live="polite"></p>
-              <p class="fsHint" aria-live="polite"></p>
-
-              <div class="fsBoard">
-                <p class="fsHead">The board</p>
-                <button type="button" class="fsPress">Press the button</button>
-                <div class="fsStat">
-                  <span>Light</span>
-                  <span class="fsLedWrap"><span class="fsLed"></span><span class="fsLedText"></span></span>
-                </div>
-                <div class="fsStat"><span>Fatigue score</span><span class="fsScore"></span></div>
-                <label class="fsRange" for="fsPot">
-                  <span>Slider</span><output for="fsPot"></output>
-                  <input id="fsPot" name="pot" type="range" min="0" max="100" step="1" value="60" />
-                </label>
-              </div>
-
-              <div class="fsWearer">
-                <p class="fsHead">The wearer (a model)</p>
-                <label class="fsRange" for="fsLoad">
-                  <span>Dumbbell</span><output for="fsLoad"></output>
-                  <input id="fsLoad" name="load" type="range" min="2" max="6" step="0.5" value="4" />
-                </label>
-                <div class="fsTruth">
-                  <span class="fsStatTop"><span>Real fatigue</span><span class="fsTruthValue"></span></span>
-                  <span class="fsMeter"><i></i></span>
-                </div>
-              </div>
-
-              <div class="fsOptions">
-                <fieldset class="fsSpeed">
-                  <legend>Speed</legend>
-                  <label><input type="radio" name="speed" value="1" /> 1&times;</label>
-                  <label><input type="radio" name="speed" value="4" checked /> 4&times;</label>
-                  <label><input type="radio" name="speed" value="16" /> 16&times;</label>
-                </fieldset>
-                <label class="fsCheck"><input type="checkbox" name="auto" checked /> Runs by itself</label>
-                <label class="fsCheck"><input type="checkbox" name="sound" /> Buzzer sound</label>
-              </div>
-            </div>
+          <div class="fsView3d" role="img"
+            aria-label="A right arm in a see-through black sleeve, with the sensors and a small board on it, holding a dumbbell out until the sleeve's light turns red, then resting.">
+            <p class="fsNo3d">The 3D sleeve needs WebGL, and loads three.js from cdn.jsdelivr.net.</p>
           </div>
-
-          <div class="fsTraces">
-            <canvas class="fsPlot" role="img"
-              aria-label="Live traces: the raw EMG over two seconds, the upper arm's acceleration and the infrared pulse over five, and the fatigue score with its set point and the model's real fatigue over ninety."></canvas>
-            <ul class="fsKey">
-              <li><span class="fsSwatch fsSwX"></span>Along the arm</li>
-              <li><span class="fsSwatch fsSwY"></span>Across it</li>
-              <li><span class="fsSwatch fsSwZ"></span>Out of the muscle</li>
-              <li><span class="fsSwatch fsSwScore"></span>Score</li>
-              <li><span class="fsSwatch fsSwSet"></span>Set point</li>
-              <li><span class="fsSwatch fsSwTruth"></span>Real fatigue</li>
-            </ul>
+          <div class="fsGauge">
+            <p class="fsWord"></p>
+            <span class="fsBar"><i></i></span>
           </div>
         </div>
         <figcaption>
-          <span>
-            The sleeve's own firmware, worn by a model arm. It calibrates and exercises on its own; press the
-            button to take over.
-          </span>
-          <div class="demoControls">
-            <button type="button" class="fsReset">Reset the board</button>
-          </div>
+          <span>The arm holds until the sleeve says stop, rests, and goes again.</span>
         </figcaption>
       </figure>
 
@@ -214,25 +148,12 @@
       <figure class="demo" id="demo-network">
         <div class="demoStage">
           <div class="fsNetStage">
-            <p class="fsNetStatus" aria-live="polite"></p>
             <canvas class="fsNet" role="img"
-              aria-label="The trained network: twenty inputs in rows, six hidden units and one output, joined by lines whose colour and width show their weights. Beside it, a plot of the network's reading against how far through the hold, for each window of the calibration and for the exercise under way."></canvas>
-            <ul class="fsKey">
-              <li><span class="fsSwatch fsSwX"></span>Positive</li>
-              <li><span class="fsSwatch fsSwZ"></span>Negative</li>
-              <li><span class="fsDot fsDotCal"></span>A calibration window</li>
-              <li><span class="fsDot fsDotNow"></span>The latest exercise</li>
-              <li><span class="fsSwatch fsSwDiag"></span>Reading equals the clock</li>
-            </ul>
+              aria-label="The trained network: the sensor readings in rows, six hidden units and one output, joined by lines whose colour and width show their weights, lighting up as it reads each moment of an exercise."></canvas>
           </div>
         </div>
         <figcaption>
-          <span>
-            Inputs, hidden units and their weights on the left; its readings against the clock on the right.
-          </span>
-          <div class="demoControls">
-            <button type="button" class="fsNetPress">Press the button</button>
-          </div>
+          <span>What it senses on the left, how tired it thinks the arm is on the right.</span>
         </figcaption>
       </figure>
 

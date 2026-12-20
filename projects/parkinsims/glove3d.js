@@ -235,21 +235,11 @@ async function build() {
     return arm.worldToLocal(out);
   }
 
-  // ---- see inside ----
-  var xray = fig.querySelector('input[name="xray"]');
-  function applyXray() {
-    var on = xray && xray.checked;
-    shellMat.opacity = on ? 0.22 : 1;
-    shellMat.depthWrite = !on;
-    shellMat.needsUpdate = true;
-    strands.forEach(function (s) {
-      s.toHorn.visible = s.toReel.visible = on;
-    });
-  }
-  if (xray) xray.addEventListener("change", applyXray);
-  applyXray();
-  var homeBtn = fig.querySelector(".psHome");
-  if (homeBtn) homeBtn.addEventListener("click", view.resetView);
+  // The housings are see-through, to show each horn pulling its line against the reel.
+  shellMat.opacity = 0.22;
+  shellMat.depthWrite = false;
+  shellMat.needsUpdate = true;
+  host.addEventListener("dblclick", view.resetView);
 
   // ---- grabbing the hand moves it, which the IMU reads ----
   var grabbable = [hand.mesh, brace].concat(nodes.map(function (n) {
