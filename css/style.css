@@ -315,13 +315,14 @@ html {
   position: relative;
 }
 
+/* Covers the table's rows, which script.js measures, and grows past them if the text is longer. */
 .skillOverlay {
   display: flex;
   position: absolute;
-  top:148px;
+  top: var(--rows-top);
   left:2px;
   right:100px;
-  bottom: 2px;
+  min-height: var(--rows-height);
   background-color: #232323;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -336,10 +337,10 @@ html {
   display: flex;
   position: absolute;
   background-color: rgb(210, 210, 210);
-  top:148px;
+  top: var(--rows-top);
   left:2px;
   right:100px;
-  bottom: 2px;
+  min-height: var(--rows-height);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none; /* so it doesn't block hover */

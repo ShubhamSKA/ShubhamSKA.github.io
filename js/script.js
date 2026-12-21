@@ -583,13 +583,15 @@ const skill_descriptions = {
   Design:
     "Learned a lot of digital circuit design with my senior design project. Still learning more in my current research.",
   Sensor:
-    "I am taking a course on sensor design, goal is to go from raw materials to digital signals.",
+    "Took a sensor design course, where the goal was to create sensors from scratch. For example, a strain gauge using conductive ink and graphite powder.",
   Milling:
     "Milled up to two layer PCBs on an AccurateCNC PCB Mill, using their proprietary software.",
   EPlating:
     "I know how this works, I have made the solute for it, and I have electroplated (albeit unevenly) some 3D printed objects.",
   Haptics:
-    "Taking a course on Haptic Systems, and working on haptic hardware in my research.",
+    "Took a haptics course. I have an understanding of the fundamentals and considerations of haptics and its underlying techniques.",
+  Textiles:
+    "Working on integrating knit gloves with electronics. Also, I recently started exploring fashion tech! You'll be seeing my work on this website soon!",
   English:
     "My most proficient language. I can read upwards of 400WPM while still maintaining a general understanding of what I am reading.",
   Spanish:
@@ -615,12 +617,17 @@ const skill_descriptions = {
 document.querySelectorAll(".subSkillAll").forEach((container) => {
   const overlay = container.querySelector(".skillOverlay");
   const skills = container.querySelectorAll(".skill");
+  const rows = container.querySelector(".skillsBody");
 
   skills.forEach((skill) => {
     skill.addEventListener("mouseenter", () => {
       const skillName = skill.dataset.skill;
       // Use innerHTML instead of textContent
       overlay.innerHTML = skill_descriptions[skillName] || skillName;
+      // The heading and the table's margin change height with the window, so measure where the rows start.
+      const area = rows.getBoundingClientRect();
+      overlay.style.setProperty("--rows-top", area.top - container.getBoundingClientRect().top + "px");
+      overlay.style.setProperty("--rows-height", area.height + "px");
       overlay.classList.add("active");
     });
 

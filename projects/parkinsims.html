@@ -94,47 +94,6 @@
         <figcaption>The actuator glove running.</figcaption>
       </figure>
 
-      <figure class="psPoster">
-        <object data="/pdf/parkinsims_poster.pdf#view=FitH&amp;toolbar=0&amp;navpanes=0" type="application/pdf"
-          aria-label="The ParkinSims poster">
-          <a href="/pdf/parkinsims_poster.pdf"><img src="/img/parkinsims_poster_sheet.jpg" width="1600" height="1200"
-              loading="lazy"
-              alt="The ParkinSims poster: Wear. Shake. Understand. Renders of both gloves, one housing's mechanism, the tremor waveform, the sensors, the phone dashboard and how the boards talk, and a before-and-after handwriting test with the signatures hidden." /></a>
-        </object>
-        <figcaption>The poster. <a href="/pdf/parkinsims_poster.pdf">Open the PDF</a></figcaption>
-      </figure>
-
-      <h2>Twelve people, five spoonfuls</h2>
-      <p>
-        We asked twelve people to spoon water from one box to another, with the tremor and without it. With it,
-        every one of them moved less water a second. These are their real results.
-      </p>
-
-      <figure class="photo">
-        <img src="/img/parkinsims_spoon.jpg" width="1456" height="788" loading="lazy"
-          alt="The water task from above: a full green box on the left, a spoon, and an empty box on the right with blue tape marking the level of five spoonfuls, ten inches apart along a tape measure." />
-        <figcaption>The whole task: one spoon, two boxes, ten inches.</figcaption>
-      </figure>
-
-      <figure class="demo" id="demo-study">
-        <div class="demoStage">
-          <div class="psStudyStage">
-            <p class="psStudyTop">
-              <span class="psStudyStatus" aria-live="polite"></span><span class="psStudyClock"></span>
-            </p>
-            <canvas class="psStudy" role="img"
-              aria-label="Twelve glasses, one for each person, filled by spoon. Without the tremor they reach 68% of five full spoonfuls on average; with it, 49%, and most take longer. Ten of the twelve moved less water with the tremor, and two moved the same amount more slowly."></canvas>
-          </div>
-        </div>
-        <figcaption>
-          <span>One glass each. The dashed line is how far they got without the tremor.</span>
-          <div class="demoControls">
-            <button type="button" data-tremor="off" aria-pressed="true">Tremor off</button>
-            <button type="button" data-tremor="on" aria-pressed="false">Tremor on</button>
-          </div>
-        </figcaption>
-      </figure>
-
       <h2>The idea</h2>
       <p>
         Parkinson's disease is hard to understand from the outside. Its resting tremor is the symptom most people
@@ -157,7 +116,7 @@
       <figure class="photo wide">
         <img src="/img/parkinsims_worn.jpg" width="1440" height="422" loading="lazy"
           alt="The version used in the study, worn on one arm and labelled: electronics strapped to the forearm, five white actuation units around the wrist, and retractable cables running to loops on the fingers." />
-        <figcaption>The version used in the study, all on one arm.</figcaption>
+        <figcaption>The version used in <a href="#study">the study</a>, all on one arm.</figcaption>
       </figure>
 
       <h2>A tremor that answers back</h2>
@@ -197,16 +156,6 @@
         <figcaption>As the servo arm swings, the line pulls the finger and lets it go.</figcaption>
       </figure>
 
-      <h2>Two boards and a phone</h2>
-      <p>
-        The sensing glove's board makes its own Wi-Fi hotspot. The wearer's phone joins it and shows a live
-        dashboard: heart rate, skin response, how stressed the wearer seems and what the
-        tremor is doing, with a switch to turn it on and off. The board on the shaking glove joins the same
-        hotspot, fetches the latest readings and sets the tremor from them. Nothing leaves the two gloves and
-        the phone. If the readings stop arriving, the glove falls back to a steady, moderate tremor rather than
-        stopping or running wild.
-      </p>
-
       <h2>What it is for</h2>
       <ul>
         <li><strong>Accessibility evaluation</strong>: trying a product, a form or a tool with a tremor.</li>
@@ -217,6 +166,60 @@
         The test on the poster was handwriting: a signature written with the glove off, and the same signature
         written again with it running.
       </p>
+
+      <figure class="psPoster">
+        <object data="/pdf/parkinsims_poster.pdf#view=FitH&amp;toolbar=0&amp;navpanes=0" type="application/pdf"
+          aria-label="The ParkinSims poster">
+          <a href="/pdf/parkinsims_poster.pdf"><img src="/img/parkinsims_poster_sheet.jpg" width="1600" height="1200"
+              loading="lazy"
+              alt="The ParkinSims poster: Wear. Shake. Understand. Renders of both gloves, one housing's mechanism, the tremor waveform, the sensors, the phone dashboard and how the boards talk, and a before-and-after handwriting test with the signatures hidden." /></a>
+        </object>
+        <figcaption>The poster. <a href="/pdf/parkinsims_poster.pdf">Open the PDF</a></figcaption>
+      </figure>
+
+      <details class="psAppendix">
+        <summary><h2>Appendix</h2></summary>
+        <h3>Communication</h3>
+        <p>
+          The sensing glove's board makes its own Wi-Fi hotspot. The wearer's phone joins it and shows a live
+          dashboard: heart rate, skin response, how stressed the wearer seems and what the
+          tremor is doing, with a switch to turn it on and off. The board on the shaking glove joins the same
+          hotspot, fetches the latest readings and sets the tremor from them. Nothing leaves the two gloves and
+          the phone. If the readings stop arriving, the glove falls back to a steady, moderate tremor rather than
+          stopping or running wild.
+        </p>
+
+        <h3 id="study">Results</h3>
+        <p>
+          We asked twelve people to spoon water from one box to another, with the tremor and without it. With it,
+          every one of them moved less water a second. These are their real results.
+        </p>
+
+        <figure class="photo">
+          <img src="/img/parkinsims_spoon.jpg" width="1456" height="788" loading="lazy"
+            alt="The water task from above: a full green box on the left, a spoon, and an empty box on the right with blue tape marking the level of five spoonfuls, ten inches apart along a tape measure." />
+          <figcaption>The whole task: one spoon, two boxes, ten inches.</figcaption>
+        </figure>
+
+        <figure class="demo" id="demo-study">
+          <div class="demoStage">
+            <div class="psStudyStage">
+              <p class="psStudyTop">
+                <span class="psStudyStatus" aria-live="polite"></span><span class="psStudyClock"></span>
+              </p>
+              <canvas class="psStudy" role="img"
+                aria-label="Twelve glasses, one for each person, filled by spoon. Without the tremor they reach 68% of five full spoonfuls on average; with it, 49%, and most take longer. Ten of the twelve moved less water with the tremor, and two moved the same amount more slowly."></canvas>
+            </div>
+          </div>
+          <figcaption>
+            <span>One glass each. The dashed line is how far they got without the tremor.</span>
+            <div class="demoControls">
+              <button type="button" data-tremor="off" aria-pressed="true">Tremor off</button>
+              <button type="button" data-tremor="on" aria-pressed="false">Tremor on</button>
+            </div>
+          </figcaption>
+        </figure>
+      </details>
     </main>
 
     <nav class="pager" aria-label="Other entries">
