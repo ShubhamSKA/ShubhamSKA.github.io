@@ -121,6 +121,52 @@
         one.
       </p>
 
+      <h2>Learning the wearer</h2>
+      <p>
+        When a calibration ends, the sleeve trains a small neural network on that hold, on the chip itself, in
+        the moment after the button press. It learns how far through the hold each moment came. During an
+        exercise, the network's reading corrects a simple clock: if the arm looks more tired than the time alone
+        suggests, the warning comes sooner. Below is the exercise the arm at the top is doing, scored as it happens,
+        and the network the demo trained to read it.
+      </p>
+
+      <figure class="demo" id="demo-score">
+        <div class="demoStage">
+          <div class="fsScoreStage" data-state="rest">
+            <p class="fsScoreWord">Resting</p>
+            <ul class="fsScoreKey">
+              <li><i class="fsKeyScore"></i>Fatigue score</li>
+              <li><i></i>Network's reading</li>
+              <li><i class="fsKeyClock"></i>Clock</li>
+            </ul>
+            <div class="fsScoreBox">
+              <div class="fsScorePlot" role="img"
+                aria-label="Fatigue from 0 to 100 against time held, for the exercise the arm is doing. The clock climbs in a straight line. The network's reading wavers around or above it, and the fatigue score runs between the two until it reaches 60, when the sleeve says stop."></div>
+              <div class="fsScoreTip" aria-hidden="true">
+                <span>Score <b data-k="score"></b></span>
+                <span>Network <b data-k="net"></b></span>
+                <span>Clock <b data-k="clock"></b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <span>When the arm starts out tired, the network reads ahead of the clock, and the warning comes sooner.</span>
+        </figcaption>
+      </figure>
+
+      <figure class="demo" id="demo-network">
+        <div class="demoStage">
+          <div class="fsNetStage">
+            <canvas class="fsNet" role="img"
+              aria-label="The trained network: the sensor readings in rows, six hidden units and one output, joined by lines whose colour and width show their weights, lighting up as it reads each moment of an exercise."></canvas>
+          </div>
+        </div>
+        <figcaption>
+          <span>What it senses on the left, how tired it thinks the arm is on the right.</span>
+        </figcaption>
+      </figure>
+
       <h2>What it reads</h2>
       <p>
         A tiring muscle changes in several ways at once. Its electrical activity, the EMG, grows as more fibres
@@ -137,36 +183,10 @@
         <figcaption>Testing the electrodes. Each burst is the muscle working.</figcaption>
       </figure>
 
-      <figure class="demo" id="demo-spectrum">
-        <div class="demoStage">
-          <canvas class="fsSpectrum" role="img"
-            aria-label="The spectrum of the demo's muscle signal, drawn as a ridge every half second with the newest in front. While the arm holds the weight the ridges grow, turn from green to red, and their middle drifts toward lower frequencies."></canvas>
-        </div>
-        <figcaption>
-          <span>The demo's muscle tiring, newest in front. The ridges grow, and their average frequency, the dots,
-            slides lower.</span>
-        </figcaption>
-      </figure>
-
-      <h2>Learning the wearer</h2>
-      <p>
-        When a calibration ends, the sleeve trains a small neural network on that hold, on the chip itself, in
-        the moment after the button press. It learns how far through the hold each moment came. During an
-        exercise, the network's reading corrects a simple clock: if the arm looks more tired than the time alone
-        suggests, the warning comes sooner. Below is the network the demo trained, reading each exercise as it
-        happens.
-      </p>
-
-      <figure class="demo" id="demo-network">
-        <div class="demoStage">
-          <div class="fsNetStage">
-            <canvas class="fsNet" role="img"
-              aria-label="The trained network: the sensor readings in rows, six hidden units and one output, joined by lines whose colour and width show their weights, lighting up as it reads each moment of an exercise."></canvas>
-          </div>
-        </div>
-        <figcaption>
-          <span>What it senses on the left, how tired it thinks the arm is on the right.</span>
-        </figcaption>
+      <figure class="photo wide">
+        <a href="/img/fatigue_sleeve_signals.png"><img src="/img/fatigue_sleeve_signals.png" width="1600" height="797" loading="lazy"
+            alt="The live monitor on a computer: a row each for the raw EMG, the smoothed EMG, the red and infrared pulse readings, acceleration and rotation. On the left, the last five seconds of each; on the right, its spectrum, nearly all of it at low frequencies." /></a>
+        <figcaption>Every sensor at once: the last five seconds on the left, the frequencies in them on the right.</figcaption>
       </figure>
 
       <figure class="fsVideo">
@@ -185,8 +205,8 @@
 
   <script src="/js/technical.js"></script>
   <script type="module" src="/projects/fatigue-sleeve/demo.js"></script>
-  <script type="module" src="/projects/fatigue-sleeve/spectrum.js"></script>
   <script type="module" src="/projects/fatigue-sleeve/network.js"></script>
+  <script type="module" src="/projects/fatigue-sleeve/score.js"></script>
   <script type="module" src="/projects/fatigue-sleeve/sleeve3d.js"></script>
 </body>
 

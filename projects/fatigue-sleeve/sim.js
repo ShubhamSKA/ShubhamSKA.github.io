@@ -30,25 +30,11 @@ function mulberry(seed) {
   };
 }
 
-// A ring buffer of [time, values...] rows for the plots.
-function trace(capacity, width) {
-  return { t: new Float64Array(capacity), v: new Float32Array(capacity * width), w: width, n: 0, head: 0, cap: capacity };
-}
-function pushTrace(tr, t, a, b, c) {
-  var i = tr.head;
-  tr.t[i] = t;
-  tr.v[i * tr.w] = a;
-  if (tr.w > 1) tr.v[i * tr.w + 1] = b;
-  if (tr.w > 2) tr.v[i * tr.w + 2] = c;
-  tr.head = (i + 1) % tr.cap;
-  if (tr.n < tr.cap) tr.n++;
-}
-
 export function createSleeve(options) {
   options = options || {};
   var rand = mulberry(options.seed || 1234567);
   var now = 0;
-  var pred, c1, c0, wearer, hw, sched, traces, events;
+  var pred, c1, c0, wearer, hw, sched, events;
 
   // ---- the wearer -----------------------------------------------------------------------------------------
   function newWearer(keep) {
@@ -85,13 +71,6 @@ export function createSleeve(options) {
     // The light starts green until the light thread first runs.
     hw = { r: 0, g: WRAPVAL, b: 0, buzzer: false };
     sched = { emg: 0, imu: 0, ppg: 0, fsm: FSM_US, pot: 0, led: LED_US };
-    traces = {
-      emg: trace(4096, 2), // raw, signal
-      imu: trace(1024, 3), // accel x, y, z (g)
-      gyro: trace(1024, 3),
-      ppg: trace(1024, 2), // red, ir
-      score: trace(1200, 3) // score (or -1), true fatigue x100, setpoint
-    };
     events = [];
   }
 
@@ -428,20 +407,16 @@ export function createSleeve(options) {
         wearerStep();
         var s = imuSample();
         core1Event("I", now, s[0], s[1]);
-        pushTrace(traces.imu, now, s[0][0], s[0][1], s[0][2]);
-        pushTrace(traces.gyro, now, s[1][0], s[1][1], s[1][2]);
         sched.imu += IMU_US;
       }
       if (sched.emg === now) {
         var e = emgSample();
         core1Event("E", now, e[0]);
-        pushTrace(traces.emg, now, e[0], e[1]);
         sched.emg += EMG_US;
       }
       if (sched.ppg === now) {
         var pp = ppgSample();
         core1Event("P", now, pp[0], pp[1]);
-        pushTrace(traces.ppg, now, pp[0], pp[1]);
         sched.ppg += PPG_US;
       }
       if (sched.pot === now) {
@@ -454,8 +429,6 @@ export function createSleeve(options) {
       }
       if (sched.led === now) {
         led();
-        var sc = c0.state === 4 ? readFatigue() : -1;
-        pushTrace(traces.score, now, sc, Math.min(1, wearer.F) * 100, c0.state === 4 || c0.state === 5 ? c0.activeSetpoint : -1);
         sched.led += LED_US;
       }
       buzzer();
@@ -525,9 +498,6 @@ export function createSleeve(options) {
         load: wearer.load,
         endurance: endurance(wearer.load)
       };
-    },
-    traces: function () {
-      return traces;
     },
     predictor: function () {
       return pred;

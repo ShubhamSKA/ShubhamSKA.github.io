@@ -433,8 +433,8 @@ export function createPredictor() {
       P.opticalScore = base;
       P.opticalFilter = { smoothed: P.baseFilter.smoothed, have: P.baseFilter.have };
     }
-    // For the page: the reading the board went on, against the clock, for each window of this exercise.
-    if (lastReport.trail.length < 600) lastReport.trail.push([lastReport.clock, lastReport.observed]);
+    // For the page: the clock, the reading the board went on and its score, for each window of this exercise.
+    if (lastReport.trail.length < 600) lastReport.trail.push([lastReport.clock, lastReport.observed, P.opticalScore / 100]);
     lastReport.count++;
     return base;
   }

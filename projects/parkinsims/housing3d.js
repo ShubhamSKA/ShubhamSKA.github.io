@@ -12,11 +12,13 @@ var SWING = 10 * D, PERIOD = 2200;
 var LEAST = -30 * D, MOST_TURN = 40 * D;
 
 // The line's path, in millimetres, in the plane it runs in: x toward the exit, y across the housing. It goes
-// out of the reel, under the first fixed post, over the rod on the servo's arm, under the second post and out,
-// in the grooves the CAD has for it.
-var REEL = [14, -4], ROD1 = [29, -2], ROD2 = [50, -2], EXIT = [56.5, 0];
+// out of the middle of the reel's near edge, under the first fixed post, over the rod on the servo's arm, under
+// the second post and out, in the grooves the CAD has for it.
+var REEL = [19.5, 0], ROD1 = [29, -2], ROD2 = [50, -2], EXIT = [56.5, 0];
 var PIVOT = [31, 8], ARM = [12.45, -8.72], ROD_R = 2.7, TIP_R = 3.2;
 var FREE = 21, STEP = 1;
+// Of the line the arm takes up, how much comes from the ring's side. The reel pays out the rest.
+var FROM_RING = 0.6;
 
 function path(swing, ringX) {
   var c = Math.cos(swing), s = Math.sin(swing);
@@ -91,10 +93,9 @@ async function build() {
   var turn = new THREE.Quaternion(), size = new THREE.Vector3(), place = new THREE.Matrix4();
   var rest = lengthOf(path(0, 100));
   function drawLine(swing) {
-    // What the arm takes up comes from the ring's side.
-    var ringX = EXIT[0] + FREE - (lengthOf(path(swing, 100)) - rest);
+    var ringX = EXIT[0] + FREE - FROM_RING * (lengthOf(path(swing, 100)) - rest);
     var pts = path(swing, ringX), n = 0, seg = pts.length - 1, left = 0;
-    // Measured back from the ring, so the colours travel with the line.
+    // Measured back from the ring, so the colours travel with the line, and come out of the reel as it pays out.
     from.set(pts[seg][0], pts[seg][1], 0);
     while (seg > 0 && n < MOST) {
       var need = STEP, x = from.x, y = from.y;

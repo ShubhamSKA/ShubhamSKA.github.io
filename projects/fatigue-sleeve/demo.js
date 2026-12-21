@@ -1,6 +1,6 @@
 // The sleeve figure: an arm that holds a weight until the sleeve says stop, rests, and goes again, with one bar
-// for how close it is. All of it is driven by the port in sim.js. sleeve3d.js draws the arm, and spectrum.js
-// and network.js the figures further down the page, which keep the simulation running while they show.
+// for how close it is. All of it is driven by the port in sim.js. sleeve3d.js draws the arm, and network.js
+// and score.js the figures further down the page, which follow the same exercise and keep it running while they show.
 import { createSleeve } from "./sim.js";
 
 var fig = document.getElementById("demo-sleeve");
@@ -46,22 +46,18 @@ function run() {
   // ---- the bar: the sleeve's own score against the point it was set to stop at, coloured by its light ----
   var gauge = fig.querySelector(".fsGauge"), word = fig.querySelector(".fsWord"), bar = fig.querySelector(".fsBar i");
   var level = 0;
-  function drawGauge(s, dt) {
-    var state = "rest", text = "Resting", target = 0;
-    if (s.state === 5) {
-      state = "stop";
-      text = "Time to stop";
-      target = 1;
-    } else if (s.state === 4) {
-      target = Math.min(1, Math.max(0, s.score) / s.activeSetpoint);
-      state = target < 0.5 ? "fresh" : "tiring";
-      text = target < 0.5 ? "Holding" : "Tiring";
-    }
-    level += (target - level) * Math.min(1, dt / 220);
+  function readMood(s) {
+    if (s.state === 5) return { state: "stop", text: "Time to stop", target: 1 };
+    if (s.state !== 4) return { state: "rest", text: "Resting", target: 0 };
+    var target = Math.min(1, Math.max(0, s.score) / s.activeSetpoint);
+    return { state: target < 0.5 ? "fresh" : "tiring", text: target < 0.5 ? "Holding" : "Tiring", target: target };
+  }
+  function drawGauge(mood, dt) {
+    level += (mood.target - level) * Math.min(1, dt / 220);
     bar.style.width = (level * 100).toFixed(1) + "%";
-    if (gauge.dataset.state !== state) {
-      gauge.dataset.state = state;
-      word.textContent = text;
+    if (gauge.dataset.state !== mood.state) {
+      gauge.dataset.state = mood.state;
+      word.textContent = mood.text;
     }
   }
 
@@ -76,13 +72,13 @@ function run() {
     sim.advance(dt * (sim.status().state === 1 ? 1 : SPEED));
     sim.takeEvents();
     autopilot(sim.status());
-    var s = sim.status();
+    var s = sim.status(), mood = readMood(s);
     if (shown.has(fig)) {
       if (api.render3d) api.render3d(dt);
-      drawGauge(s, dt);
+      drawGauge(mood, dt);
     }
-    if (api.drawSpectrum) api.drawSpectrum(s, shown.has(document.getElementById("demo-spectrum")));
     if (api.drawNetwork) api.drawNetwork(s);
+    if (api.drawScore) api.drawScore(s, mood);
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
   function kick() {
@@ -126,6 +122,6 @@ function run() {
     sim.takeEvents();
   })();
 
-  drawGauge(sim.status(), 16);
+  drawGauge(readMood(sim.status()), 16);
   fig.classList.add("ready");
 }

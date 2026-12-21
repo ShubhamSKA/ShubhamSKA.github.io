@@ -1,4 +1,4 @@
-/* The sleeve figures: the arm in 3D over one bar, the spectrum and the network. Builds on the
+/* The sleeve figures: the arm in 3D over one bar, the network and the score. Builds on the
    shared .demo styles in /css/demos.css. */
 
 .demo {
@@ -74,14 +74,18 @@
 }
 
 /* ---- the one bar ---- */
-.fsGauge {
+.fsGauge,
+.fsScoreStage {
   --state: var(--d-muted);
+}
+
+.fsGauge {
   padding: 0.25rem 1.5rem 1.6rem;
 }
 
-.fsGauge[data-state="fresh"] { --state: var(--fs-score); }
-.fsGauge[data-state="tiring"] { --state: var(--fs-y); }
-.fsGauge[data-state="stop"] { --state: var(--fs-set); }
+[data-state="fresh"] { --state: var(--fs-score); }
+[data-state="tiring"] { --state: var(--fs-y); }
+[data-state="stop"] { --state: var(--fs-set); }
 
 .demo .fsWord {
   margin: 0 0 0.6rem;
@@ -135,11 +139,6 @@ figure.fsVideo figcaption {
   text-align: center;
 }
 
-/* ---- the spectrum figure ---- */
-.demoStage canvas.fsSpectrum {
-  height: 400px;
-}
-
 /* ---- the network figure ---- */
 .fsNetStage {
   padding: 1rem 1.5rem 1.25rem;
@@ -147,4 +146,169 @@ figure.fsVideo figcaption {
 
 .demoStage canvas.fsNet {
   height: 300px;
+}
+
+/* ---- the score figure ---- */
+.fsScoreStage {
+  --fs-net: #8490f5;
+  padding: 1.1rem 1rem 0.9rem;
+}
+
+:root[data-theme="light"] .fsScoreStage {
+  --fs-net: #3949ab;
+}
+
+.demo .fsScoreWord {
+  margin: 0 0 0.5rem 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--state);
+  transition: color 0.3s;
+}
+
+main .fsScoreKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.5rem;
+  margin: 0 0 0.6rem 0.5rem;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--d-ink);
+}
+
+main .fsScoreKey li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.fsScoreKey i {
+  width: 1.7rem;
+  border-top: 2px solid var(--fs-net);
+}
+
+.fsScoreKey .fsKeyClock {
+  border-top: 2px dashed var(--d-muted);
+}
+
+.fsScoreKey .fsKeyScore {
+  height: 5px;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--fs-score), var(--fs-y), var(--fs-set));
+}
+
+.fsScorePlot {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.fsScorePlot text {
+  font: 12px Roboto, Arial, sans-serif;
+  fill: var(--d-muted);
+}
+
+.fsScorePlot .fs-go { stop-color: var(--fs-score); }
+.fsScorePlot .fs-mid { stop-color: var(--fs-y); }
+.fsScorePlot .fs-stop { stop-color: var(--fs-set); }
+
+.fsGrid {
+  stroke: var(--d-faint);
+  opacity: 0.6;
+}
+
+.fsStop {
+  stroke: var(--fs-set);
+  opacity: 0.75;
+}
+
+.fsRun {
+  transition: opacity 0.6s;
+}
+
+[data-state="rest"] .fsRun {
+  opacity: 0.4;
+}
+
+.fsClock,
+.fsNetwork,
+.fsScoreLine,
+.fsScoreGlow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fsClock {
+  stroke: var(--d-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 6;
+}
+
+.fsNetwork {
+  stroke: var(--fs-net);
+  stroke-width: 2;
+}
+
+.fsScoreLine {
+  stroke-width: 4;
+}
+
+.fsScoreGlow {
+  stroke-width: 13;
+  opacity: 0.18;
+}
+
+.fsCross {
+  stroke: var(--d-muted);
+  pointer-events: none;
+}
+
+.fsHead,
+.fsAt {
+  stroke: var(--d-bg);
+  stroke-width: 2;
+}
+
+.fsHead {
+  fill: var(--state);
+  transition: fill 0.3s;
+}
+
+.fsAt-net { fill: var(--fs-net); }
+
+.fsScoreBox {
+  position: relative;
+}
+
+.fsScoreTip {
+  position: absolute;
+  z-index: 2;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--d-faint);
+  border-radius: 4px;
+  background: var(--panel);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--d-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.fsScoreTip.on {
+  opacity: 1;
+}
+
+.fsScoreTip span {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.fsScoreTip b {
+  color: var(--d-ink);
+  font-variant-numeric: tabular-nums;
 }
