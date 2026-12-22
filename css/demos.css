@@ -1158,3 +1158,60 @@
     transition: none;
   }
 }
+
+/* An appendix, folded away at the end of the page. A native <details>, so it opens without JavaScript. */
+.appendix {
+  margin-top: 2.5rem;
+  border-top: var(--panel-edge) 2px solid;
+  border-bottom: var(--panel-edge) 2px solid;
+}
+
+.appendix > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.9rem 0;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+
+.appendix > summary::-webkit-details-marker {
+  display: none;
+}
+
+.appendix > summary::before {
+  content: "\25B8";
+}
+
+.appendix[open] > summary::before {
+  content: "\25BE";
+}
+
+.appendix > summary h2 {
+  margin: 0;
+}
+
+.appendix > summary:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.appendix h3 {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.appendix > summary + h3 {
+  margin-top: 0.5rem;
+}
+
+.appendix > figure:last-child {
+  margin-bottom: 1.5rem;
+}
+
+/* The page's bottom rule belongs to the pager. */
+main:has(> .appendix:last-child) + .pager {
+  border-top: 0;
+  margin-top: 1.5rem;
+}
